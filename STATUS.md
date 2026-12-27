@@ -9,7 +9,7 @@ Last update: 2026-12-28, 00:00 CET
 | Part | State | Checked with |
 | --- | --- | --- |
 | ANCS parser and call session (`android/core`) | Works | 24 unit tests on the JVM |
-| Android probe app (`android/app`) | Written, **never run** | Type-checked against AOSP 16 only |
+| Android probe app (`android/app`) | Builds, **never run** | `./gradlew :app:assembleDebug` |
 | Rule contract (`contracts/`) | Written | Cases validated against the schema; no engine yet |
 | `fake-iphone` | Not started | Bumble 0.0.236 installs on Python 3.12 |
 | Agent, Sprite, connector | Not started | |
@@ -17,13 +17,12 @@ Last update: 2026-12-28, 00:00 CET
 
 ## Blocked
 
-- APK build and emulator: need the owner to accept the Android SDK licence.
 - Emulator: this user has no access to `/dev/kvm`.
 - Sprite: needs the owner's Fly.io account.
 
 ## Hardware tests
 
-Nothing has been tested on real phones.
+Devices: Samsung Galaxy A34 5G, iPhone 17 Pro, Galaxy Buds3. Nothing has been tested on them yet.
 
 | Test | Result | Date | Notes |
 | --- | --- | --- | --- |
