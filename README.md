@@ -2,4 +2,5 @@
 
 # Pillion
 
-Created in [T3 Code](https://t3.codes).
+Answer the iPhone in your pocket from the Android phone on your handlebars. Work in progress for Fly.io Hack-mas;
+see [STATUS.md](STATUS.md) for what has actually been tested.
