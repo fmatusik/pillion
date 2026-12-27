@@ -1,0 +1,26 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+node_modules/
+dist/
+__pycache__/
+.venv/
+*.apk
+*.aab
+
+# Machine-specific
+local.properties
+.idea/
+*.iml
+
+# Never commit secrets, call history or device logs
+.env
+.env.*
+*.keystore
+*.jks
+*.log
+btsnoop*
+bugreport*
+/data/
+agent/data/
