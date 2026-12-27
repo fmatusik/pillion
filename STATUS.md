@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 00:30 CET
+Last update: 2026-12-28, 00:00 CET
 
 **Stage:** 0 and 1. Gate 1 (a real call answered from the Samsung) is due 2026-12-29, 14:00 CET. **Not reached yet.**
 
