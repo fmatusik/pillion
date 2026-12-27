@@ -1,0 +1,887 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "no rules: only show",
+      "rules": [],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "exact name while riding",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "riding": true,
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "riding switched off",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "riding": true,
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": false
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "another caller",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "riding": true,
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Bartek",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "names ignore case and extra spaces",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "  ania   NOWAK "
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania  Nowak",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "Polish letters ignore case",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "ŻÓŁTA ŁÓDŹ"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "żółta łódź",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "composed and decomposed letters are equal",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Zósia"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Zósia",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "invisible direction marks are ignored",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "⁨Ania⁩",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "part of a name is not a match",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "riding": true,
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania Nowak",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "a name guessed by iOS is not a match",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "riding": true,
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Może: Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "empty name is unknown",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "unknown"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "blank name is unknown",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "unknown"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "  ",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "a bare phone number is unknown",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "unknown"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "‪+48 600-000-000‬",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "a contact is not unknown",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "unknown"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania 2",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "any matches a contact",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 5
+        }
+      ],
+      "call": {
+        "callerName": "Bartek",
+        "riding": false
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 5,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "any matches an unknown number",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "",
+        "riding": false
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "disabled rule is ignored",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": false,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "exact beats any",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "decline",
+          "delaySeconds": 3,
+          "declineConfirmed": true
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "name": "unknown beats any",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "caller": {
+              "match": "unknown"
+            }
+          },
+          "action": "decline",
+          "delaySeconds": 3,
+          "declineConfirmed": true
+        }
+      ],
+      "call": {
+        "callerName": "",
+        "riding": true
+      },
+      "expected": {
+        "action": "decline",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "name": "exact beats any with a riding condition",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "riding": true,
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "decline",
+          "delaySeconds": 3,
+          "declineConfirmed": true
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "name": "a riding condition is more specific",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "riding": true,
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "show",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": "00000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "name": "a tie between different actions: only show",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "decline",
+          "delaySeconds": 3,
+          "declineConfirmed": true
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "a tie with the same action: longest delay",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 2
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "caller": {
+              "match": "exact",
+              "names": [
+                "Ania",
+                "Bartek"
+              ]
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 6
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 6,
+        "ruleId": "00000000-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "name": "a tie with the same action and delay: first rule",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "answer",
+        "delaySeconds": 3,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "unconfirmed decline: only show",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "decline",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "name": "unconfirmed decline still ties as show",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "decline",
+          "delaySeconds": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 2",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "answer",
+          "delaySeconds": 3
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": null
+      }
+    },
+    {
+      "name": "show never has a delay",
+      "rules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "enabled": true,
+          "description": "Rule 1",
+          "when": {
+            "caller": {
+              "match": "any"
+            }
+          },
+          "action": "show",
+          "delaySeconds": 9
+        }
+      ],
+      "call": {
+        "callerName": "Ania",
+        "riding": true
+      },
+      "expected": {
+        "action": "show",
+        "delaySeconds": 0,
+        "ruleId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  ]
+}

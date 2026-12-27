@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pillion.invalid/contracts/rule.schema.json",
+  "title": "Pillion call rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "enabled", "description", "when", "action", "delaySeconds"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "version": { "const": 1 },
+    "enabled": { "type": "boolean" },
+    "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "when": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caller"],
+      "properties": {
+        "riding": { "type": "boolean", "description": "Leave out to match in both states." },
+        "caller": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["match", "names"],
+              "properties": {
+                "match": { "const": "exact" },
+                "names": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "items": { "type": "string", "maxLength": 100, "pattern": "\\S" }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["match"],
+              "properties": { "match": { "enum": ["any", "unknown"] } }
+            }
+          ]
+        }
+      }
+    },
+    "action": { "enum": ["answer", "decline", "show"] },
+    "delaySeconds": { "type": "integer", "minimum": 0, "maximum": 15 },
+    "declineConfirmed": {
+      "type": "boolean",
+      "description": "Set only by the owner's separate confirmation, never by the model. Without it, decline acts as show."
+    }
+  }
+}
