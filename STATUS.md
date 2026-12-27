@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 00:00 CET
+Last update: 2026-12-28, 00:25 CET
 
 **Stage:** 0 and 1. Gate 1 (a real call answered from the Samsung) is due 2026-12-29, 14:00 CET. **Not reached yet.**
 
@@ -9,7 +9,7 @@ Last update: 2026-12-28, 00:00 CET
 | Part | State | Checked with |
 | --- | --- | --- |
 | ANCS parser and call session (`android/core`) | Works | 24 unit tests on the JVM |
-| Android probe app (`android/app`) | Builds, **never run** | `./gradlew :app:assembleDebug` |
+| Android probe app (`android/app`) | Runs on the Samsung, subscribes to ANCS | Device log |
 | Rule contract (`contracts/`) | Written | Cases validated against the schema; no engine yet |
 | `fake-iphone` | Not started | Bumble 0.0.236 installs on Python 3.12 |
 | Agent, Sprite, connector | Not started | |
@@ -17,16 +17,15 @@ Last update: 2026-12-28, 00:00 CET
 
 ## Blocked
 
-- Emulator: this user has no access to `/dev/kvm`.
 - Sprite: needs the owner's Fly.io account.
 
 ## Hardware tests
 
-Devices: Samsung Galaxy A34 5G, iPhone 17 Pro, Galaxy Buds3. Nothing has been tested on them yet.
+Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2.1), Galaxy Buds3 paired with the iPhone.
 
 | Test | Result | Date | Notes |
 | --- | --- | --- | --- |
-| S1 pairing | not tested | | |
+| S1 pairing | **pass** | 2026-12-28 | Listed in iOS Bluetooth settings without mode B. The log shows "Subscribed to ANCS"; the screen kept an old status (fixed). The link timed out once, 15 s after subscribing, and came back in 1.5 s. The headset dropped from the iPhone once during pairing; cause unknown, watch it in S4. |
 | S2 caller name | not tested | | |
 | S3 answer | not tested | | |
 | S4 audio in the headset | not tested | | |
@@ -38,6 +37,9 @@ Devices: Samsung Galaxy A34 5G, iPhone 17 Pro, Galaxy Buds3. Nothing has been te
 | S10 auto-answer and cancel | not tested | | |
 | S11 no internet on the Samsung | not tested | | |
 | S12 gloves | not tested | | |
+
+Extra check on hardware: the app was killed and reinstalled 4 times while the iPhone was connected. It subscribed to
+ANCS again every time, after 1 to 11 seconds. Earlier versions got stuck here.
 
 ## Real model requests (limit: 15 a day)
 
@@ -53,4 +55,5 @@ Devices: Samsung Galaxy A34 5G, iPhone 17 Pro, Galaxy Buds3. Nothing has been te
 - A connector refuses every Sprite until its access policy allows one.
 - The managed OpenRouter connector bills usage to Fly.io. Use "bring your own key".
 - The $1 credit lasts 7 days; the $5 monthly allowance needs a card. Prizes are announced January 4 to 7.
-- Several developers report that ANCS accessories are missing from Bluetooth settings on iOS 18.
+- Several developers report that ANCS accessories are missing from Bluetooth settings on iOS 18. Not a problem on
+  iOS 27.2.1.

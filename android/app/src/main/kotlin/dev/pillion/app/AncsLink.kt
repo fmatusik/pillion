@@ -59,6 +59,12 @@ class AncsLink(
     /** Connected devices that are not examined yet. */
     private val waiting = LinkedHashSet<BluetoothDevice>()
 
+    /** Connected devices without ANCS. Left alone until they disconnect. */
+    private val notIphone = HashSet<BluetoothDevice>()
+
+    /** Rebuilds of a broken link since the last time ANCS worked. */
+    private var rebuilds = 0
+
     /** One connection to one device. Dropped as a whole on disconnect, along with its ANCS UIDs. */
     private inner class Peer(val device: BluetoothDevice) {
         lateinit var gatt: BluetoothGatt
@@ -113,21 +119,35 @@ class AncsLink(
             return
         }
         setStatus(LinkStatus.WAITING)
-        advertise()
-        // The iPhone may still be connected from before this app was restarted.
+        adoptConnected()
+        if (peer == null) advertise()
+    }
+
+    /** The iPhone may be connected already: from before a restart, or after our client was detached. */
+    private fun adoptConnected() {
+        if (!running || server == null || peer != null) return
         manager.getConnectedDevices(BluetoothProfile.GATT).forEach(::onDeviceConnected)
     }
 
+    private val adopt = Runnable { adoptConnected() }
+
     private fun shutDown() {
         waiting.clear()
-        peer?.let(::drop)
+        notIphone.clear()
+        val closing = server
+        server = null
+        peer?.let { drop(it) }
+        stopAdvertising()
         try {
-            adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
-            server?.close()
+            closing?.close()
         } catch (e: RuntimeException) {
             log("Cleanup: ${e.javaClass.simpleName}")
         }
-        server = null
+    }
+
+    private fun stopAdvertising() {
+        // Null while Bluetooth is off, which stops advertising anyway.
+        adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
     }
 
     /** One characteristic that needs encryption: reading it, e.g. in nRF Connect, starts pairing. */
@@ -142,6 +162,10 @@ class AncsLink(
             )
         }
 
+    /**
+     * Only while nobody is connected: an iPhone that is already connected may answer the advertisement
+     * with a second connection, and Android mixes the two up until nothing can be sent.
+     */
     private fun advertise() {
         val advertiser = adapter?.bluetoothLeAdvertiser
         if (advertiser == null) {
@@ -182,6 +206,7 @@ class AncsLink(
                 BluetoothProfile.STATE_CONNECTED -> onDeviceConnected(device)
                 BluetoothProfile.STATE_DISCONNECTED -> {
                     waiting.remove(device)
+                    notIphone.remove(device)
                     peer?.takeIf { it.device == device }?.let {
                         log("${mask(device)} disconnected (server, status $status)")
                         drop(it)
@@ -212,6 +237,7 @@ class AncsLink(
 
     /** Android reports every LE device connected to this phone here, e.g. a watch. ANCS decides. */
     private fun onDeviceConnected(device: BluetoothDevice) {
+        if (device in notIphone) return
         val current = peer
         if (current != null) {
             if (current.device != device && waiting.add(device)) log("${mask(device)} connected too, will check it later")
@@ -233,6 +259,7 @@ class AncsLink(
         }
         next.gatt = gatt
         peer = next
+        stopAdvertising()
         setStatus(LinkStatus.CONNECTED)
     }
 
@@ -242,16 +269,12 @@ class AncsLink(
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) = ifCurrent {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 log("GATT client attached")
-                owner.queue.add("MTU", { gatt.requestMtu(MTU) }, { discover(owner) })
+                // No MTU request: the iPhone negotiates its own, and Android looks up services meanwhile.
+                later(owner, SETTLE_MS) { if (owner.discoveries == 0) discover(owner) }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 log("${mask(owner.device)} disconnected (client, status $status)")
                 drop(owner)
             }
-        }
-
-        override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) = ifCurrent {
-            log("MTU $mtu")
-            owner.queue.completeIf("MTU", status)
         }
 
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) = ifCurrent {
@@ -313,8 +336,11 @@ class AncsLink(
             !bonded -> bond(owner)
             hasAncs -> subscribe(owner)
             owner.discoveries < MAX_DISCOVERIES -> later(owner) { discover(owner) }
+            // Every device has at least the two generic services: an empty list means a dead link.
+            owner.gatt.services.isEmpty() -> rebuild(owner)
             else -> {
                 log("${mask(owner.device)} is paired but offers no ANCS, so it is probably not the iPhone")
+                notIphone += owner.device
                 drop(owner)
             }
         }
@@ -345,6 +371,7 @@ class AncsLink(
             enableNotifications(owner, notificationSource) {
                 owner.subscribing = false
                 owner.refusals = 0
+                rebuilds = 0
                 log("Subscribed to ANCS")
                 setStatus(LinkStatus.READY)
             }
@@ -361,6 +388,7 @@ class AncsLink(
         owner.queue.add("subscribe", start) { status ->
             if (status == BluetoothGatt.GATT_SUCCESS) return@add then()
             log("Subscribing failed: ${Ancs.describeStatus(status)}")
+            if (status !in PERMISSION_ERRORS) return@add rebuild(owner)
             endSession(owner)
             owner.refusals++
             setStatus(LinkStatus.NEEDS_PERMISSION)
@@ -395,19 +423,38 @@ class AncsLink(
         owner.session?.close()
         owner.session = null
         owner.subscribing = false
-        owner.queue.clear()
+        owner.queue.cancelAll()
     }
 
-    private fun drop(owner: Peer) {
+    private fun drop(owner: Peer, adoptAfterMs: Long = RETRY_MS) {
         endSession(owner)
+        owner.queue.clear()
         owner.gatt.close()
         if (peer === owner) peer = null
-        if (!running) return
+        if (!running || server == null) return
         setStatus(LinkStatus.WAITING)
         waiting.firstOrNull()?.let {
             waiting.remove(it)
             onDeviceConnected(it)
         }
+        if (peer != null) return
+        advertise()
+        handler.removeCallbacks(adopt)
+        handler.postDelayed(adopt, adoptAfterMs)
+    }
+
+    /**
+     * Lets go of a link on which nothing can be sent and waits for the iPhone to connect again.
+     *
+     * After this app was killed, Android spends a few seconds closing the old connection but still lists
+     * it as connected. Attaching to it again only keeps it half-dead, so the wait gets longer each time.
+     */
+    private fun rebuild(owner: Peer) {
+        rebuilds++
+        log("The link is broken, waiting for a new one (attempt $rebuilds)")
+        owner.gatt.disconnect()
+        server?.cancelConnection(owner.device)
+        drop(owner, (REBUILD_WAIT_MS * rebuilds).coerceAtMost(MAX_REBUILD_WAIT_MS))
     }
 
     private val receiver = object : BroadcastReceiver() {
@@ -440,6 +487,8 @@ class AncsLink(
         when (state) {
             BluetoothDevice.BOND_BONDED -> if (owner.device.bondState == BluetoothDevice.BOND_BONDED) {
                 log("Paired")
+                // Android can report this again after a reconnect, when ANCS already works.
+                if (owner.session != null || owner.subscribing) return
                 owner.discoveries = 0
                 setStatus(LinkStatus.CONNECTED)
                 discover(owner)
@@ -458,8 +507,8 @@ class AncsLink(
         handler.post(block)
     }
 
-    private fun later(owner: Peer, block: () -> Unit) {
-        handler.postDelayed({ if (peer === owner) block() }, RETRY_MS)
+    private fun later(owner: Peer, delayMs: Long = RETRY_MS, block: () -> Unit) {
+        handler.postDelayed({ if (peer === owner) block() }, delayMs)
     }
 
     private fun setStatus(next: LinkStatus) {
@@ -505,10 +554,14 @@ class AncsLink(
         val HID_SERVICE: UUID = UUID.fromString("00001812-0000-1000-8000-00805f9b34fb")
         val PILLION_SERVICE: UUID = UUID.fromString("5b1e0001-7a3c-4f0e-9d53-70696c6c696f")
         val PILLION_PAIR: UUID = UUID.fromString("5b1e0002-7a3c-4f0e-9d53-70696c6c696f")
-        const val MTU = 247
+        /** Insufficient authentication, authorization and encryption: the iPhone answered, and said no. */
+        val PERMISSION_ERRORS = setOf(0x05, 0x08, 0x0F)
         const val MAX_DISCOVERIES = 4
         const val MAX_REFUSALS = 60
         const val RETRY_MS = 3_000L
+        const val SETTLE_MS = 1_000L
+        const val REBUILD_WAIT_MS = 15_000L
+        const val MAX_REBUILD_WAIT_MS = 60_000L
         const val TITLE_TIMEOUT_MS = 3_000L
     }
 }

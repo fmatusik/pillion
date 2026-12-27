@@ -4,7 +4,7 @@ import android.os.Handler
 
 /** Android allows one GATT operation at a time. This runs them in order, on [handler]'s thread. */
 class GattQueue(private val handler: Handler, private val onStuck: (String) -> Unit) {
-    private class Op(val name: String, val start: () -> Boolean, val done: (Int) -> Unit)
+    private class Op(val name: String, val start: () -> Boolean, var done: (Int) -> Unit)
 
     private val pending = ArrayDeque<Op>()
     private var current: Op? = null
@@ -33,6 +33,16 @@ class GattQueue(private val handler: Handler, private val onStuck: (String) -> U
         next()
     }
 
+    /**
+     * Forgets everything queued. An operation already handed to Android still has to finish before the
+     * next one may start, but its result is ignored.
+     */
+    fun cancelAll() {
+        pending.clear()
+        current?.done = {}
+    }
+
+    /** For a closed connection: nothing will ever finish. */
     fun clear() {
         handler.removeCallbacks(timeout)
         pending.clear()
