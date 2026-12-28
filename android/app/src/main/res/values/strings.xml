@@ -35,9 +35,9 @@
     <string name="rule_disabled">off</string>
     <string name="caller_any">Anyone</string>
     <string name="caller_no_name">Unknown numbers</string>
-    <string name="rule_answer">%1$s: answer after %2$d s</string>
-    <string name="rule_decline">%1$s: decline after %2$d s</string>
-    <string name="rule_show">%1$s: only show</string>
+    <string name="rule_answer">answer after %d s</string>
+    <string name="rule_decline">decline after %d s</string>
+    <string name="rule_show">only show</string>
     <string name="when_riding">when riding</string>
     <string name="when_not_riding">when not riding</string>
 

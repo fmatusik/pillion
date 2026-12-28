@@ -13,9 +13,9 @@ pytestmark = pytest.mark.emulator
 
 async def use_rules(ui, agent, *rules):
     agent.publish(*rules)
-    await ui.scroll_to("Synchronizuj")
+    await ui.scroll_to("SYNCHRONIZUJ")
     before = len(agent.requests)
-    assert await ui.tap("Synchronizuj")
+    assert await ui.tap("SYNCHRONIZUJ")
     async with asyncio.timeout(10):
         while len(agent.requests) == before:
             await asyncio.sleep(0.05)
@@ -135,7 +135,7 @@ async def test_invalid_rules_do_not_replace_good_ones(ui, iphone, agent):
 async def test_a_revoked_phone_keeps_its_rules_and_can_pair_again(ui, iphone, agent):
     await use_rules(ui, agent, rule("answer", "Ania", delay=1))
     agent.token_valid = False
-    await ui.tap("Synchronizuj")
+    await ui.tap("SYNCHRONIZUJ")
     await ui.wait_for("Agent nie zna już tego telefonu. Połącz go ponownie w Ustawieniach.")
     iphone.ancs.ring("Ania")
     await wait_for_action(iphone, ("answer", "Ania"))
@@ -143,8 +143,8 @@ async def test_a_revoked_phone_keeps_its_rules_and_can_pair_again(ui, iphone, ag
         iphone.ancs.remove(uid)
 
     await ui.open_pairing_link(agent.url, CODE)
-    await ui.scroll_to("Połącz")
-    await ui.tap("Połącz")
+    await ui.scroll_to("POŁĄCZ")
+    await ui.tap("POŁĄCZ")
     await ui.wait_for(f"Połączono z {agent.url}")
     await ui.shell("input keyevent BACK")
 
@@ -153,5 +153,5 @@ async def test_the_agent_never_learns_about_calls(ui, iphone, agent):
     await use_rules(ui, agent, rule("answer", "Ania", delay=0))
     iphone.ancs.ring("Ania")
     await wait_for_action(iphone, ("answer", "Ania"))
-    await use_rules(ui, agent) if await ui.is_visible("Synchronizuj") else None
+    await use_rules(ui, agent) if await ui.is_visible("SYNCHRONIZUJ") else None
     assert {request for request in agent.requests} == {("GET", "/api/rules", "")}

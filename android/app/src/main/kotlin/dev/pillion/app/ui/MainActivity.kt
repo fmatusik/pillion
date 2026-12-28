@@ -21,7 +21,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,17 +56,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is always dark, whatever the phone's theme is.
-        val bars = SystemBarStyle.dark(Color.TRANSPARENT)
+        val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         handle(intent)
         setContent {
             PillionTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    val state by controller.state.collectAsStateWithLifecycle()
-                    val log by controller.log.collectAsStateWithLifecycle()
-                    Content(state, log)
-                }
+                val state by controller.state.collectAsStateWithLifecycle()
+                val log by controller.log.collectAsStateWithLifecycle()
+                Iridescence(occasion = listOf(state.link, state.riding, state.call?.uid, inSetup))
+                Content(state, log)
             }
         }
         lifecycleScope.launch {

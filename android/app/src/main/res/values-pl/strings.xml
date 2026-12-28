@@ -33,9 +33,9 @@
     <string name="rule_disabled">wyłączona</string>
     <string name="caller_any">Każdy</string>
     <string name="caller_no_name">Nieznane numery</string>
-    <string name="rule_answer">%1$s: odbierz po %2$d s</string>
-    <string name="rule_decline">%1$s: odrzuć po %2$d s</string>
-    <string name="rule_show">%1$s: tylko pokaż</string>
+    <string name="rule_answer">odbierz po %d s</string>
+    <string name="rule_decline">odrzuć po %d s</string>
+    <string name="rule_show">tylko pokaż</string>
     <string name="when_riding">gdy jadę</string>
     <string name="when_not_riding">gdy nie jadę</string>
 

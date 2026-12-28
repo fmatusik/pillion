@@ -41,6 +41,10 @@ class PhoneUi:
         await self.adb("uninstall", PACKAGE)
         output = await self.adb("install", "-g", apk)
         assert "Success" in output, output
+        # The emulator draws without a graphics card: slow animations would starve everything else.
+        await self.shell("settings put global animator_duration_scale 0")
+        # A busy host makes the system itself "not respond"; that dialog would sit on top of the app.
+        await self.shell("settings put global hide_error_dialogs 1")
         await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales pl")
 
     async def restart_app(self) -> None:

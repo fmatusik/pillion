@@ -59,9 +59,9 @@ async def paired_agent(ui: PhoneUi, paired_iphone: FakeIphone):
     """Connects the phone to the agent once, through a pairing link and the Connect button."""
     agent = FakeAgent()
     await ui.open_pairing_link(agent.url, CODE)
-    await ui.scroll_to("Połącz")
+    await ui.scroll_to("POŁĄCZ")
     assert agent.requests == [], "a link alone must not connect the phone"
-    assert await ui.tap("Połącz")
+    assert await ui.tap("POŁĄCZ")
     await ui.wait_for(f"Połączono z {agent.url}")
     await ui.shell("input keyevent BACK")
     yield agent

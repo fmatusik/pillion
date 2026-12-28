@@ -24,7 +24,7 @@ async def test_answer_then_hang_up(ui, iphone):
     await ui.wait_for("Żółta Łódź")
     assert await ui.tap("ODBIERZ")
     await wait_for_action(iphone, ("answer", "Żółta Łódź"))
-    await ui.wait_for("Rozmowa")
+    await ui.wait_for("ROZMOWA")
     assert not await ui.is_visible("ODBIERZ")
     assert await ui.tap("ROZŁĄCZ")
     await wait_for_action(iphone, ("answer", "Żółta Łódź"), ("hang_up", "Żółta Łódź"))
@@ -82,12 +82,12 @@ async def test_a_second_call_is_shown_over_the_one_in_progress(ui, iphone):
     iphone.ancs.ring("Ania")
     await ui.wait_for("Ania")
     await ui.tap("ODBIERZ")
-    await ui.wait_for("Rozmowa")
+    await ui.wait_for("ROZMOWA")
     iphone.ancs.ring("Bartek")
     await ui.wait_for("Bartek")
     assert await ui.tap("ODRZUĆ")
     await wait_for_action(iphone, ("answer", "Ania"), ("decline", "Bartek"))
-    await ui.wait_for("Rozmowa")
+    await ui.wait_for("ROZMOWA")
 
 
 async def test_other_notifications_are_never_read(ui, iphone):

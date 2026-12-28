@@ -27,8 +27,8 @@ async def test_a_sentence_becomes_an_answered_call(ui, iphone, real_agent):
     assert len(real_agent.approve(state["proposal"])["rules"]) == 1
 
     await ui.open_pairing_link(real_agent.url, real_agent.pairing_code())
-    await ui.scroll_to("Połącz")
-    assert await ui.tap("Połącz")
+    await ui.scroll_to("POŁĄCZ")
+    assert await ui.tap("POŁĄCZ")
     await ui.wait_for(f"Połączono z {real_agent.url}")
     await ui.shell("input keyevent BACK")
     await ui.wait_for(READY)
