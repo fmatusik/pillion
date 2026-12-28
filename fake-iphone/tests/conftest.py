@@ -16,6 +16,7 @@ READY = "Połączono z iPhone’em"
 async def ui() -> PhoneUi:
     ui = PhoneUi(os.environ.get("PILLION_EMULATOR", "emulator-5580"))
     await ui.install(str(APK))
+    await ui.wait_for_network()
     return ui
 
 

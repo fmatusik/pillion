@@ -37,7 +37,9 @@ class PhoneUi:
         return output.decode(errors="replace")
 
     async def install(self, apk: str) -> None:
-        output = await self.adb("install", "-r", "-g", apk)
+        # Rules, pairing and riding mode of an earlier run would decide about the calls of this one.
+        await self.adb("uninstall", PACKAGE)
+        output = await self.adb("install", "-g", apk)
         assert "Success" in output, output
         await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales pl")
 
@@ -50,14 +52,18 @@ class PhoneUi:
         assert "Error" not in output, output
 
     async def nodes(self) -> list[ElementTree.Element]:
-        output = await self.shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && cat /sdcard/ui.xml")
-        start = output.find("<?xml")
-        if start < 0:
-            return []
-        try:
-            return list(ElementTree.fromstring(output[start : output.rindex(">") + 1]).iter("node"))
-        except ElementTree.ParseError:
-            return []
+        """What is on the screen. A failed dump is retried: it must never look like an empty screen."""
+        output = ""
+        for _ in range(8):
+            output = await self.shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml && cat /sdcard/ui.xml")
+            start = output.find("<?xml")
+            if start >= 0:
+                try:
+                    return list(ElementTree.fromstring(output[start : output.rindex(">") + 1]).iter("node"))
+                except ElementTree.ParseError:
+                    pass
+            await asyncio.sleep(0.2)
+        raise AssertionError(f"cannot read the screen: {output[-300:]}")
 
     async def texts(self) -> list[str]:
         return [node.get("text", "") for node in await self.nodes()]
@@ -89,6 +95,12 @@ class PhoneUi:
     async def set_internet(self, enabled: bool) -> None:
         state = "enable" if enabled else "disable"
         await self.shell(f"svc wifi {state}; svc data {state}")
+
+    async def wait_for_network(self) -> None:
+        """The emulator gets its network some time after it says that it has booted."""
+        async with asyncio.timeout(60):
+            while "1 received" not in await self.shell("ping -c 1 -W 2 10.0.2.2"):
+                await asyncio.sleep(1)
 
     async def wait_for(self, text: str, timeout: float = 15) -> None:
         seen: list[str] = []
