@@ -1,4 +1,4 @@
-package dev.pillion.app
+package dev.pillion.app.link
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -42,8 +42,6 @@ import java.util.UUID
 class AncsLink(
     private val context: Context,
     private val listener: PhoneLink.Listener,
-    /** Also advertise as an input device: some iOS versions hide devices that only solicit ANCS. */
-    private val advertiseHid: Boolean,
 ) : PhoneLink {
     private val thread = HandlerThread("ancs-link").apply { start() }
     private val handler = Handler(thread.looper)
@@ -108,14 +106,14 @@ class AncsLink(
         val adapter = adapter
         if (adapter == null || !adapter.isEnabled) {
             log("Bluetooth is off")
-            setStatus(LinkStatus.ERROR)
+            setStatus(LinkStatus.BLUETOOTH_OFF)
             return
         }
         // Without an open server Android does not tell us about incoming connections.
         server = manager.openGattServer(context, serverCallback)?.also { it.addService(pillionService()) }
         if (server == null) {
             log("Could not open the GATT server")
-            setStatus(LinkStatus.ERROR)
+            setStatus(LinkStatus.FAILED)
             return
         }
         setStatus(LinkStatus.WAITING)
@@ -170,7 +168,7 @@ class AncsLink(
         val advertiser = adapter?.bluetoothLeAdvertiser
         if (advertiser == null) {
             log("This phone cannot advertise over Bluetooth LE")
-            setStatus(LinkStatus.ERROR)
+            setStatus(LinkStatus.FAILED)
             return
         }
         val settings = AdvertiseSettings.Builder()
@@ -179,23 +177,22 @@ class AncsLink(
             .setConnectable(true)
             .setTimeout(0)
             .build()
-        // 31 bytes at most: flags (3) + solicitation (18) + optional HID service (4).
-        val data = AdvertiseData.Builder().addServiceSolicitationUuid(ParcelUuid(Ancs.SERVICE))
-        if (advertiseHid) data.addServiceUuid(ParcelUuid(HID_SERVICE))
+        // The name goes into the scan response: both would not fit into 31 bytes.
+        val data = AdvertiseData.Builder().addServiceSolicitationUuid(ParcelUuid(Ancs.SERVICE)).build()
         val scanResponse = AdvertiseData.Builder().setIncludeDeviceName(true).build()
-        advertiser.startAdvertising(settings, data.build(), scanResponse, advertiseCallback)
+        advertiser.startAdvertising(settings, data, scanResponse, advertiseCallback)
     }
 
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) = post {
-            log("Advertising as \"${adapter?.name}\"${if (advertiseHid) " (+HID)" else ""}")
+            log("Advertising")
         }
 
         override fun onStartFailure(errorCode: Int) = post {
             if (errorCode == ADVERTISE_FAILED_ALREADY_STARTED) return@post
             val hint = if (errorCode == ADVERTISE_FAILED_DATA_TOO_LARGE) ": shorten this phone's Bluetooth name" else ""
             log("Advertising failed, error $errorCode$hint")
-            setStatus(LinkStatus.ERROR)
+            setStatus(LinkStatus.FAILED)
         }
     }
 
@@ -245,6 +242,7 @@ class AncsLink(
         }
         log("${mask(device)} connected, bond state ${device.bondState}")
         val next = Peer(device)
+        @Suppress("DEPRECATION") // The replacement needs Android 17.
         val gatt = device.connectGatt(
             context,
             false,
@@ -260,7 +258,7 @@ class AncsLink(
         next.gatt = gatt
         peer = next
         stopAdvertising()
-        setStatus(LinkStatus.CONNECTED)
+        setStatus(LinkStatus.CONNECTING)
     }
 
     private fun clientCallback(owner: Peer) = object : BluetoothGattCallback() {
@@ -285,7 +283,8 @@ class AncsLink(
             log("iPhone changed its services")
             endSession(owner)
             owner.discoveries = 0
-            discover(owner)
+            // Android looks the services up again by itself; asking in the middle of that returns nothing.
+            later(owner, SETTLE_MS) { if (owner.discoveries == 0) discover(owner) }
         }
 
         override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) =
@@ -334,11 +333,12 @@ class AncsLink(
         val bonded = owner.device.bondState == BluetoothDevice.BOND_BONDED
         when {
             // Checked first: ANCS needs an encrypted link, and may only show up after pairing.
-            !bonded -> bond(owner)
+            !bonded && owner.gatt.services.isNotEmpty() -> bond(owner)
             hasAncs -> subscribe(owner)
-            owner.discoveries < MAX_DISCOVERIES -> later(owner) { discover(owner) }
-            // Every device has at least the two generic services: an empty list means a dead link.
+            // Every device has at least the two generic services: an empty list means a dead link,
+            // and asking again was never seen to help.
             owner.gatt.services.isEmpty() -> rebuild(owner)
+            owner.discoveries < MAX_DISCOVERIES -> later(owner) { discover(owner) }
             else -> {
                 log("${mask(owner.device)} is paired but offers no ANCS, so it is probably not the iPhone")
                 notIphone += owner.device
@@ -363,7 +363,7 @@ class AncsLink(
         val controlPoint = service.getCharacteristic(Ancs.CONTROL_POINT)
         if (dataSource == null || notificationSource == null || controlPoint == null) {
             log("ANCS is incomplete on this iPhone")
-            setStatus(LinkStatus.ERROR)
+            setStatus(LinkStatus.FAILED)
             return
         }
         owner.subscribing = true
@@ -477,7 +477,7 @@ class AncsLink(
             BluetoothAdapter.STATE_TURNING_OFF -> {
                 log("Bluetooth is turning off")
                 shutDown()
-                setStatus(LinkStatus.ERROR)
+                setStatus(LinkStatus.BLUETOOTH_OFF)
             }
         }
     }
@@ -491,13 +491,13 @@ class AncsLink(
                 // Android can report this again after a reconnect, when ANCS already works.
                 if (owner.session != null || owner.subscribing) return
                 owner.discoveries = 0
-                setStatus(LinkStatus.CONNECTED)
+                setStatus(LinkStatus.CONNECTING)
                 discover(owner)
             }
             BluetoothDevice.BOND_NONE -> if (owner.bondRequested) {
                 log("Pairing was rejected or timed out")
                 owner.bondRequested = false
-                setStatus(LinkStatus.CONNECTED)
+                setStatus(LinkStatus.CONNECTING)
             }
         }
     }
@@ -552,7 +552,6 @@ class AncsLink(
 
     private companion object {
         val CLIENT_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
-        val HID_SERVICE: UUID = UUID.fromString("00001812-0000-1000-8000-00805f9b34fb")
         val PILLION_SERVICE: UUID = UUID.fromString("5b1e0001-7a3c-4f0e-9d53-70696c6c696f")
         val PILLION_PAIR: UUID = UUID.fromString("5b1e0002-7a3c-4f0e-9d53-70696c6c696f")
         /** Insufficient authentication, authorization and encryption: the iPhone answered, and said no. */
@@ -560,7 +559,7 @@ class AncsLink(
         const val MAX_DISCOVERIES = 4
         const val MAX_REFUSALS = 60
         const val RETRY_MS = 3_000L
-        const val SETTLE_MS = 1_000L
+        const val SETTLE_MS = 1_500L
         const val REBUILD_WAIT_MS = 15_000L
         const val MAX_REBUILD_WAIT_MS = 60_000L
         const val TITLE_TIMEOUT_MS = 3_000L

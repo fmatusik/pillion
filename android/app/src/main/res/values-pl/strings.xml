@@ -1,0 +1,73 @@
+<resources>
+    <string name="answer">ODBIERZ</string>
+    <string name="decline">ODRZUĆ</string>
+    <string name="hang_up">ROZŁĄCZ</string>
+    <string name="cancel_countdown">ANULUJ</string>
+    <string name="incoming_call">Dzwoni</string>
+    <string name="call_in_progress">Rozmowa</string>
+    <string name="answering_in">Odbiorę za %d</string>
+    <string name="declining_in">Odrzucę za %d</string>
+    <string name="sending_answer">Odbieram…</string>
+    <string name="sending_decline">Odrzucam…</string>
+    <string name="sending_hang_up">Rozłączam…</string>
+    <string name="caller_loading">…</string>
+    <string name="caller_unknown">Nieznany numer</string>
+
+    <string name="status_off">Wyłączone</string>
+    <string name="status_bluetooth_off">Włącz Bluetooth</string>
+    <string name="status_waiting">Szukam iPhone’a</string>
+    <string name="status_connecting">Łączę się z iPhone’em</string>
+    <string name="status_pairing">Potwierdź parowanie na obu telefonach</string>
+    <string name="status_needs_permission">Zezwól na iPhonie na powiadomienia dla tego telefonu</string>
+    <string name="status_ready">Połączono z iPhone’em</string>
+    <string name="status_failed">Problem z Bluetoothem, zobacz Ustawienia</string>
+
+    <string name="riding_on">JADĘ</string>
+    <string name="riding_off">NIE JADĘ</string>
+    <string name="riding_hint_on">Reguły na jazdę działają. Dotknij, żeby wyłączyć.</string>
+    <string name="riding_hint_off">Dotknij, gdy ruszasz.</string>
+
+    <string name="rules">Reguły</string>
+    <string name="rules_empty">Nie ma jeszcze reguł. Każde połączenie jest tylko pokazywane.</string>
+    <string name="rule_disabled">wyłączona</string>
+    <string name="caller_any">Każdy</string>
+    <string name="caller_no_name">Nieznane numery</string>
+    <string name="rule_answer">%1$s: odbierz po %2$d s</string>
+    <string name="rule_decline">%1$s: odrzuć po %2$d s</string>
+    <string name="rule_show">%1$s: tylko pokaż</string>
+    <string name="when_riding">gdy jadę</string>
+    <string name="when_not_riding">gdy nie jadę</string>
+
+    <string name="sync">Synchronizuj</string>
+    <string name="sync_running">Synchronizuję…</string>
+    <string name="sync_done">Reguły są aktualne</string>
+    <string name="sync_offline">Brak połączenia z agentem. Zapisane reguły działają dalej.</string>
+    <string name="sync_wrong_code">Zły lub nieważny kod</string>
+    <string name="sync_too_many">Za dużo prób. Poczekaj 10 minut.</string>
+    <string name="sync_pair_again">Agent nie zna już tego telefonu. Połącz go ponownie w Ustawieniach.</string>
+    <string name="sync_bad_answer">Agent odpowiedział nieprawidłowo. Zapisane reguły zostają.</string>
+
+    <string name="setup">Ustawienia</string>
+    <string name="back">Wróć</string>
+    <string name="setup_phone">Ten telefon</string>
+    <string name="allow">Zezwól</string>
+    <string name="allowed">Zezwolono</string>
+    <string name="permission_bluetooth">Bluetooth, żeby łączyć się z iPhone’em</string>
+    <string name="permission_notifications">Powiadomienia, żeby połączenie włączało ekran</string>
+    <string name="permission_overlay">Wyświetlanie nad innymi aplikacjami, żeby połączenie zasłoniło nawigację</string>
+    <string name="permission_battery">Bez ograniczeń baterii, żeby łącze działało cały dzień</string>
+    <string name="setup_iphone">iPhone</string>
+    <string name="setup_iphone_steps">1. Na iPhonie otwórz Ustawienia, potem Bluetooth.\n2. Dotknij nazwy tego telefonu i potwierdź na obu.\n3. Zezwól na pokazywanie powiadomień.</string>
+    <string name="setup_agent">Agent</string>
+    <string name="agent_connected">Połączono z %s</string>
+    <string name="agent_address">Adres</string>
+    <string name="agent_code">Kod ze strony czatu</string>
+    <string name="connect">Połącz</string>
+    <string name="disconnect">Odłącz i usuń reguły</string>
+    <string name="agent_bad_address">To nie jest adres https</string>
+    <string name="diagnostics">Diagnostyka</string>
+
+    <string name="channel_link">Łącze z iPhone’em</string>
+    <string name="channel_calls">Połączenia</string>
+    <string name="link_running">Czekam na połączenia</string>
+</resources>
