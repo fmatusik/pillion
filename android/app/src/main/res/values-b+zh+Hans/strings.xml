@@ -1,0 +1,77 @@
+<resources>
+    <string name="answer">接听</string>
+    <string name="decline">拒接</string>
+    <string name="hang_up">挂断</string>
+    <string name="cancel_countdown">取消</string>
+    <string name="cancel_countdown_short">取消</string>
+    <string name="incoming_call">来电</string>
+    <string name="call_in_progress">通话中</string>
+    <string name="answering_in">%d 秒后接听</string>
+    <string name="declining_in">%d 秒后拒接</string>
+    <string name="sending_answer">正在接听…</string>
+    <string name="sending_decline">正在拒接…</string>
+    <string name="sending_hang_up">正在挂断…</string>
+    <string name="caller_loading">…</string>
+    <string name="caller_unknown">未知号码</string>
+
+    <string name="status_off">已关闭</string>
+    <string name="status_bluetooth_off">请打开蓝牙</string>
+    <string name="status_waiting">正在寻找 iPhone</string>
+    <string name="status_connecting">正在连接 iPhone</string>
+    <string name="status_pairing">请在两部手机上确认配对</string>
+    <string name="status_needs_permission">请在 iPhone 上允许向此手机共享通知</string>
+    <string name="status_ready">已连接 iPhone</string>
+    <string name="status_failed">蓝牙出现问题，请查看设置</string>
+
+    <string name="riding_on">骑行中</string>
+    <string name="riding_off">未骑行</string>
+    <string name="riding_hint_on">骑行规则已生效。轻触即可关闭。</string>
+    <string name="riding_hint_off">出发时轻触。</string>
+
+    <string name="rules">规则</string>
+    <string name="rules_empty">还没有规则。所有来电都只显示。</string>
+    <string name="rule_disabled">已停用</string>
+    <string name="caller_any">任何人</string>
+    <string name="caller_no_name">未知号码</string>
+    <string name="rule_answer">%d 秒后接听</string>
+    <string name="rule_decline">%d 秒后拒接</string>
+    <string name="rule_show">仅显示</string>
+    <string name="when_riding">骑行时</string>
+    <string name="when_not_riding">未骑行时</string>
+
+    <string name="sync">同步</string>
+    <string name="sync_running">正在同步…</string>
+    <string name="sync_done">规则已是最新</string>
+    <string name="sync_offline">无法连接智能体。已保存的规则仍然有效。</string>
+    <string name="sync_wrong_code">配对码错误或已过期</string>
+    <string name="sync_too_many">尝试次数过多。请等待 10 分钟。</string>
+    <string name="sync_pair_again">智能体已不认识此手机。请在设置中重新连接。</string>
+    <string name="sync_bad_answer">智能体的回复无效。已保存的规则保持不变。</string>
+
+    <string name="setup">设置</string>
+    <string name="back">返回</string>
+    <string name="language">语言</string>
+    <!-- The tag of the language of this file: tells the app which one is in use. -->
+    <string name="language_tag">zh-Hans</string>
+    <string name="setup_phone">此手机</string>
+    <string name="allow">允许</string>
+    <string name="allowed">已允许</string>
+    <string name="permission_bluetooth">蓝牙：用于与 iPhone 通信</string>
+    <string name="permission_notifications">通知：用于显示来电者</string>
+    <string name="permission_full_screen">全屏：来电时唤醒锁定的手机</string>
+    <string name="permission_battery">电池不受限制：全天保持连接</string>
+    <string name="setup_iphone">iPhone</string>
+    <string name="setup_iphone_steps">1. 在 iPhone 上打开“设置”，然后打开“蓝牙”。\n2. 轻点此手机的名称，并在两部手机上确认。\n3. 允许显示通知。</string>
+    <string name="setup_agent">智能体</string>
+    <string name="agent_connected">已连接到 %s</string>
+    <string name="agent_address">地址</string>
+    <string name="agent_code">聊天页面上的配对码</string>
+    <string name="connect">连接</string>
+    <string name="disconnect">断开连接并删除规则</string>
+    <string name="agent_bad_address">这不是 https 地址</string>
+    <string name="diagnostics">诊断</string>
+
+    <string name="channel_link">与 iPhone 的连接</string>
+    <string name="channel_calls">来电</string>
+    <string name="link_running">正在等待来电</string>
+</resources>

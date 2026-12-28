@@ -161,7 +161,13 @@ private fun CallPad(pad: Pad, modifier: Modifier) {
                     Text("$it", Modifier.clearAndSetSemantics {}, style = Type.poster, color = Accent.ink, fontSize = 40.sp)
                 }
             }
-            Text(stringResource(pad.label), style = Type.poster, color = Accent.ink, fontSize = 40.sp, maxLines = 1)
+            BasicText(
+                stringResource(pad.label),
+                Modifier.padding(horizontal = 12.dp),
+                style = Type.poster.copy(color = Accent.ink),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 40.sp),
+            )
         }
     }
 }

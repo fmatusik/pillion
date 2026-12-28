@@ -55,6 +55,7 @@ fun SetupScreen(
         TextAction(stringResource(R.string.back), onClick = close)
         // Someone who came through a pairing link wants to connect, not to look for the button.
         if (link != null) AgentSection(state, link, pair, unpair)
+        if (canChooseLanguage) Section(R.string.language) { LanguagePicker() }
         Section(R.string.setup_phone) { permissions.forEach { PermissionRow(it) } }
         Section(R.string.setup_iphone) { Text(stringResource(R.string.setup_iphone_steps)) }
         if (link == null) AgentSection(state, null, pair, unpair)

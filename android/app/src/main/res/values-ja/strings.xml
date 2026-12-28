@@ -1,0 +1,77 @@
+<resources>
+    <string name="answer">応答</string>
+    <string name="decline">拒否</string>
+    <string name="hang_up">終了</string>
+    <string name="cancel_countdown">キャンセル</string>
+    <string name="cancel_countdown_short">キャンセル</string>
+    <string name="incoming_call">着信</string>
+    <string name="call_in_progress">通話中</string>
+    <string name="answering_in">%d秒後に応答</string>
+    <string name="declining_in">%d秒後に拒否</string>
+    <string name="sending_answer">応答しています…</string>
+    <string name="sending_decline">拒否しています…</string>
+    <string name="sending_hang_up">終了しています…</string>
+    <string name="caller_loading">…</string>
+    <string name="caller_unknown">不明な番号</string>
+
+    <string name="status_off">オフ</string>
+    <string name="status_bluetooth_off">Bluetoothをオンにしてください</string>
+    <string name="status_waiting">iPhoneを探しています</string>
+    <string name="status_connecting">iPhoneに接続しています</string>
+    <string name="status_pairing">両方の電話でペアリングを確認してください</string>
+    <string name="status_needs_permission">iPhoneでこの電話への通知を許可してください</string>
+    <string name="status_ready">iPhoneに接続済み</string>
+    <string name="status_failed">Bluetoothの問題です。設定を確認してください</string>
+
+    <string name="riding_on">走行中</string>
+    <string name="riding_off">停車中</string>
+    <string name="riding_hint_on">走行中のルールが有効です。タップでオフにします。</string>
+    <string name="riding_hint_off">出発するときにタップ。</string>
+
+    <string name="rules">ルール</string>
+    <string name="rules_empty">ルールはまだありません。着信は表示されるだけです。</string>
+    <string name="rule_disabled">オフ</string>
+    <string name="caller_any">すべての相手</string>
+    <string name="caller_no_name">不明な番号</string>
+    <string name="rule_answer">%d秒後に応答</string>
+    <string name="rule_decline">%d秒後に拒否</string>
+    <string name="rule_show">表示のみ</string>
+    <string name="when_riding">走行中</string>
+    <string name="when_not_riding">停車中</string>
+
+    <string name="sync">同期</string>
+    <string name="sync_running">同期しています…</string>
+    <string name="sync_done">ルールは最新です</string>
+    <string name="sync_offline">エージェントに接続できません。保存済みのルールは引き続き有効です。</string>
+    <string name="sync_wrong_code">コードが違うか、期限切れです</string>
+    <string name="sync_too_many">試行回数が多すぎます。10分お待ちください。</string>
+    <string name="sync_pair_again">エージェントの登録からこの電話が外れています。設定で接続し直してください。</string>
+    <string name="sync_bad_answer">エージェントの応答が無効です。保存済みのルールはそのまま残ります。</string>
+
+    <string name="setup">設定</string>
+    <string name="back">戻る</string>
+    <string name="language">言語</string>
+    <!-- The tag of the language of this file: tells the app which one is in use. -->
+    <string name="language_tag">ja</string>
+    <string name="setup_phone">この電話</string>
+    <string name="allow">許可</string>
+    <string name="allowed">許可済み</string>
+    <string name="permission_bluetooth">Bluetooth：iPhoneとの通信に使います</string>
+    <string name="permission_notifications">通知：発信者を表示します</string>
+    <string name="permission_full_screen">全画面表示：着信時にロック中の電話を起こします</string>
+    <string name="permission_battery">バッテリー制限なし：一日中接続を保ちます</string>
+    <string name="setup_iphone">iPhone</string>
+    <string name="setup_iphone_steps">1. iPhoneで「設定」、次に「Bluetooth」を開きます。\n2. この電話の名前をタップし、両方で確認します。\n3. 通知の表示を許可します。</string>
+    <string name="setup_agent">エージェント</string>
+    <string name="agent_connected">%sに接続済み</string>
+    <string name="agent_address">アドレス</string>
+    <string name="agent_code">チャットページのコード</string>
+    <string name="connect">接続</string>
+    <string name="disconnect">接続を解除してルールを削除</string>
+    <string name="agent_bad_address">httpsのアドレスではありません</string>
+    <string name="diagnostics">診断</string>
+
+    <string name="channel_link">iPhoneとの接続</string>
+    <string name="channel_calls">着信</string>
+    <string name="link_running">着信を待っています</string>
+</resources>

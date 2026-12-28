@@ -45,7 +45,7 @@ class PhoneUi:
         await self.shell("settings put global animator_duration_scale 0")
         # A busy host makes the system itself "not respond"; that dialog would sit on top of the app.
         await self.shell("settings put global hide_error_dialogs 1")
-        await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales pl")
+        await self.set_language("pl")
 
     async def restart_app(self) -> None:
         await self.clear_screen()
@@ -80,6 +80,9 @@ class PhoneUi:
         state = await self.shell("dumpsys activity service com.android.systemui/.SystemUIService 2>/dev/null")
         assert "mHeadsUpPinnedMode=" in state, "this Android does not tell whether a banner is up"
         return "mHeadsUpPinnedMode=true" in state
+
+    async def set_language(self, tag: str) -> None:
+        await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales {tag}")
 
     async def open_notifications(self) -> None:
         await self.shell("cmd statusbar expand-notifications")

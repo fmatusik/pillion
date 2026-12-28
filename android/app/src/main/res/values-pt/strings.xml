@@ -1,0 +1,77 @@
+<resources>
+    <string name="answer">ATENDER</string>
+    <string name="decline">REJEITAR</string>
+    <string name="hang_up">DESLIGAR</string>
+    <string name="cancel_countdown">CANCELAR</string>
+    <string name="cancel_countdown_short">Cancelar</string>
+    <string name="incoming_call">Chamada recebida</string>
+    <string name="call_in_progress">Em chamada</string>
+    <string name="answering_in">Atendo em %d</string>
+    <string name="declining_in">Rejeito em %d</string>
+    <string name="sending_answer">A atender…</string>
+    <string name="sending_decline">A rejeitar…</string>
+    <string name="sending_hang_up">A desligar…</string>
+    <string name="caller_loading">…</string>
+    <string name="caller_unknown">Número desconhecido</string>
+
+    <string name="status_off">Desligado</string>
+    <string name="status_bluetooth_off">Ligue o Bluetooth</string>
+    <string name="status_waiting">À procura do iPhone</string>
+    <string name="status_connecting">A ligar ao iPhone</string>
+    <string name="status_pairing">Confirme o emparelhamento nos dois telemóveis</string>
+    <string name="status_needs_permission">No iPhone, permita as notificações para este telemóvel</string>
+    <string name="status_ready">Ligado ao iPhone</string>
+    <string name="status_failed">Problema de Bluetooth, veja as Definições</string>
+
+    <string name="riding_on">EM VIAGEM</string>
+    <string name="riding_off">EM PAUSA</string>
+    <string name="riding_hint_on">As regras de viagem estão ativas. Toque para as desativar.</string>
+    <string name="riding_hint_off">Toque quando arrancar.</string>
+
+    <string name="rules">Regras</string>
+    <string name="rules_empty">Ainda não há regras. As chamadas são apenas mostradas.</string>
+    <string name="rule_disabled">desativada</string>
+    <string name="caller_any">Qualquer pessoa</string>
+    <string name="caller_no_name">Números desconhecidos</string>
+    <string name="rule_answer">atender após %d s</string>
+    <string name="rule_decline">rejeitar após %d s</string>
+    <string name="rule_show">apenas mostrar</string>
+    <string name="when_riding">em viagem</string>
+    <string name="when_not_riding">em pausa</string>
+
+    <string name="sync">Sincronizar</string>
+    <string name="sync_running">A sincronizar…</string>
+    <string name="sync_done">As regras estão atualizadas</string>
+    <string name="sync_offline">Sem ligação ao agente. As regras guardadas continuam ativas.</string>
+    <string name="sync_wrong_code">Código errado ou expirado</string>
+    <string name="sync_too_many">Demasiadas tentativas. Aguarde 10 minutos.</string>
+    <string name="sync_pair_again">O agente já não conhece este telemóvel. Ligue-o de novo nas Definições.</string>
+    <string name="sync_bad_answer">A resposta do agente não é válida. As regras guardadas mantêm-se.</string>
+
+    <string name="setup">Definições</string>
+    <string name="back">Voltar</string>
+    <string name="language">Idioma</string>
+    <!-- The tag of the language of this file: tells the app which one is in use. -->
+    <string name="language_tag">pt</string>
+    <string name="setup_phone">Este telemóvel</string>
+    <string name="allow">Permitir</string>
+    <string name="allowed">Permitido</string>
+    <string name="permission_bluetooth">Bluetooth, para comunicar com o iPhone</string>
+    <string name="permission_notifications">Notificações, para mostrar quem liga</string>
+    <string name="permission_full_screen">Ecrã inteiro, para uma chamada acordar o telemóvel bloqueado</string>
+    <string name="permission_battery">Bateria sem restrições, para ficar ligado o dia todo</string>
+    <string name="setup_iphone">iPhone</string>
+    <string name="setup_iphone_steps">1. No iPhone, abra Definições e depois Bluetooth.\n2. Toque no nome deste telemóvel e confirme nos dois.\n3. Permita que as notificações sejam mostradas.</string>
+    <string name="setup_agent">Agente</string>
+    <string name="agent_connected">Ligado a %s</string>
+    <string name="agent_address">Endereço</string>
+    <string name="agent_code">Código da página de conversa</string>
+    <string name="connect">Ligar</string>
+    <string name="disconnect">Desligar e apagar as regras</string>
+    <string name="agent_bad_address">Não é um endereço https</string>
+    <string name="diagnostics">Diagnóstico</string>
+
+    <string name="channel_link">Ligação ao iPhone</string>
+    <string name="channel_calls">Chamadas</string>
+    <string name="link_running">À espera de chamadas</string>
+</resources>

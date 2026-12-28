@@ -10,10 +10,10 @@ Gate 2 (a rule written in the chat handles a real call) is due at the end of 202
 | Part | State | Checked with |
 | --- | --- | --- |
 | ANCS, rules and countdown (`android/core`) | Works | Unit tests on the JVM, including 34 rule cases shared with the agent |
-| Android app 0.4: call screen, call notification, riding mode, rules, pairing | Works on the emulator. **Not on the Samsung yet**; of 0.3 only the start and the connection to the iPhone were seen there | Scenarios below; device log |
+| Android app 0.5: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung only the start and the connection to the iPhone were seen since 0.3 | Scenarios below; device log |
 | Agent (`agent/`): chat, proposals, approval, phone API | Works **with a scripted model**. Never run with a real model or on a Sprite | 150 tests |
 | `fake-iphone` | Works | 5 tests of the simulator itself |
-| Whole app on the emulator | Works | 31 scenarios: 29 over the virtual radio with the app, a simulated iPhone and a fake agent; 2 with the real agent server, one of them from a sentence in the chat to an answered call |
+| Whole app on the emulator | Works | 32 scenarios: 30 over the virtual radio with the app, a simulated iPhone and a fake agent; 2 with the real agent server, one of them from a sentence in the chat to an answered call |
 | CI | See the pull request | Core, lint, build, agent and simulator tests. The emulator scenarios run only locally |
 
 The scenarios cover: answer, hang up, decline, unknown number, missing name, caller hangs up first, error 0xA3, two calls,
@@ -24,6 +24,11 @@ internet, invalid rules, a revoked phone, and what the phone sends to the agent.
 A call no longer covers the app in use, such as navigation. It is announced with the system's call notification, whose
 buttons answer, decline, cancel a countdown and hang up. The full call screen opens by itself only on a locked or dark
 phone. Five scenarios cover this. How One UI draws the notification over navigation is still to be seen on the Samsung.
+
+The app speaks ten languages, chosen in Setup: English, Polish, German, French, Spanish, Portuguese (Portugal), Italian,
+Simplified Chinese, Japanese and Korean. No native speaker has checked the eight new ones. The words "Answer", "Decline"
+and "Hang up" in the call notification come from Android and follow the language of the phone. On Android 12 the app
+follows the phone. The chat page has only Polish and English.
 
 The app and the chat page share one visual style. It was checked on screenshots in the light and the dark theme, not yet
 in sunlight or with gloves.

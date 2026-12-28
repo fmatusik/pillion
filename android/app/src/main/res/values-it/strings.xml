@@ -1,0 +1,77 @@
+<resources>
+    <string name="answer">RISPONDI</string>
+    <string name="decline">RIFIUTA</string>
+    <string name="hang_up">RIAGGANCIA</string>
+    <string name="cancel_countdown">ANNULLA</string>
+    <string name="cancel_countdown_short">Annulla</string>
+    <string name="incoming_call">Chiamata in arrivo</string>
+    <string name="call_in_progress">In chiamata</string>
+    <string name="answering_in">Rispondo tra %d</string>
+    <string name="declining_in">Rifiuto tra %d</string>
+    <string name="sending_answer">Rispondo…</string>
+    <string name="sending_decline">Rifiuto…</string>
+    <string name="sending_hang_up">Riaggancio…</string>
+    <string name="caller_loading">…</string>
+    <string name="caller_unknown">Numero sconosciuto</string>
+
+    <string name="status_off">Disattivato</string>
+    <string name="status_bluetooth_off">Attiva il Bluetooth</string>
+    <string name="status_waiting">Cerco l’iPhone</string>
+    <string name="status_connecting">Mi collego all’iPhone</string>
+    <string name="status_pairing">Conferma l’abbinamento su entrambi i telefoni</string>
+    <string name="status_needs_permission">Sull’iPhone consenti le notifiche per questo telefono</string>
+    <string name="status_ready">Collegato all’iPhone</string>
+    <string name="status_failed">Problema Bluetooth, vedi Impostazioni</string>
+
+    <string name="riding_on">IN MOTO</string>
+    <string name="riding_off">IN SOSTA</string>
+    <string name="riding_hint_on">Le regole di guida sono attive. Tocca per disattivarle.</string>
+    <string name="riding_hint_off">Tocca quando parti.</string>
+
+    <string name="rules">Regole</string>
+    <string name="rules_empty">Ancora nessuna regola. Le chiamate vengono solo mostrate.</string>
+    <string name="rule_disabled">disattivata</string>
+    <string name="caller_any">Chiunque</string>
+    <string name="caller_no_name">Numeri sconosciuti</string>
+    <string name="rule_answer">rispondi dopo %d s</string>
+    <string name="rule_decline">rifiuta dopo %d s</string>
+    <string name="rule_show">mostra soltanto</string>
+    <string name="when_riding">in moto</string>
+    <string name="when_not_riding">in sosta</string>
+
+    <string name="sync">Sincronizza</string>
+    <string name="sync_running">Sincronizzo…</string>
+    <string name="sync_done">Le regole sono aggiornate</string>
+    <string name="sync_offline">Nessun collegamento con l’agente. Le regole salvate restano attive.</string>
+    <string name="sync_wrong_code">Codice errato o scaduto</string>
+    <string name="sync_too_many">Troppi tentativi. Aspetta 10 minuti.</string>
+    <string name="sync_pair_again">L’agente non riconosce più questo telefono. Collegalo di nuovo in Impostazioni.</string>
+    <string name="sync_bad_answer">La risposta dell’agente non è valida. Le regole salvate restano.</string>
+
+    <string name="setup">Impostazioni</string>
+    <string name="back">Indietro</string>
+    <string name="language">Lingua</string>
+    <!-- The tag of the language of this file: tells the app which one is in use. -->
+    <string name="language_tag">it</string>
+    <string name="setup_phone">Questo telefono</string>
+    <string name="allow">Consenti</string>
+    <string name="allowed">Consentito</string>
+    <string name="permission_bluetooth">Bluetooth, per comunicare con l’iPhone</string>
+    <string name="permission_notifications">Notifiche, per mostrare chi chiama</string>
+    <string name="permission_full_screen">Schermo intero, perché una chiamata riattivi il telefono bloccato</string>
+    <string name="permission_battery">Batteria senza restrizioni, per restare collegato tutto il giorno</string>
+    <string name="setup_iphone">iPhone</string>
+    <string name="setup_iphone_steps">1. Sull’iPhone apri Impostazioni, poi Bluetooth.\n2. Tocca il nome di questo telefono e conferma su entrambi.\n3. Consenti di mostrare le notifiche.</string>
+    <string name="setup_agent">Agente</string>
+    <string name="agent_connected">Collegato a %s</string>
+    <string name="agent_address">Indirizzo</string>
+    <string name="agent_code">Codice dalla pagina della chat</string>
+    <string name="connect">Collega</string>
+    <string name="disconnect">Scollega ed elimina le regole</string>
+    <string name="agent_bad_address">Non è un indirizzo https</string>
+    <string name="diagnostics">Diagnostica</string>
+
+    <string name="channel_link">Collegamento all’iPhone</string>
+    <string name="channel_calls">Chiamate</string>
+    <string name="link_running">In attesa di chiamate</string>
+</resources>
