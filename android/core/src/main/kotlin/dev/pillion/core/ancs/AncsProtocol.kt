@@ -13,6 +13,8 @@ object Ancs {
     const val EVENT_MODIFIED = 1
     const val EVENT_REMOVED = 2
 
+    /** The notification was already there when this session began. */
+    const val FLAG_PRE_EXISTING = 1 shl 2
     const val FLAG_POSITIVE_ACTION = 1 shl 3
     const val FLAG_NEGATIVE_ACTION = 1 shl 4
 
@@ -59,6 +61,7 @@ data class NotificationEvent(
     val uid: UInt,
 ) {
     val canAnswer: Boolean get() = flags and Ancs.FLAG_POSITIVE_ACTION != 0
+    val isPreExisting: Boolean get() = flags and Ancs.FLAG_PRE_EXISTING != 0
     val canDecline: Boolean get() = flags and Ancs.FLAG_NEGATIVE_ACTION != 0
 
     companion object {
