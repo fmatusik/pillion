@@ -15,5 +15,13 @@ java {
 }
 
 dependencies {
+    // Only the parser is used, so no compiler plugin is needed.
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     testImplementation(kotlin("test-junit"))
+}
+
+tasks.test {
+    val contracts = rootDir.resolve("../contracts")
+    inputs.dir(contracts)
+    systemProperty("contracts", contracts.path)
 }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="color-scheme" content="light dark">
+    <title>Pillion</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/style.css">
+    <script type="module" src="/assets/app.js"></script>
+  </head>
+  <body data-view="chat">
+    <header class="top">
+      <h1>Pillion</h1>
+      <p id="calls" class="muted"></p>
+      <button id="log-out" class="quiet" type="button"></button>
+    </header>
+    <p id="demo" class="banner" hidden></p>
+    <nav class="switch">
+      <button id="show-chat" type="button"></button>
+      <button id="show-settings" type="button"></button>
+    </nav>
+    <main>
+      <section id="chat" aria-labelledby="chat-title">
+        <div class="section-head">
+          <h2 id="chat-title"></h2>
+          <button id="clear" class="quiet" type="button"></button>
+        </div>
+        <div id="scroller" tabindex="-1">
+          <div id="messages" role="log"></div>
+          <div id="live" role="status"></div>
+          <div id="proposal"></div>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <form id="composer">
+          <label for="text" class="visually-hidden"></label>
+          <textarea id="text" rows="2" maxlength="1000" required></textarea>
+          <button id="send" class="primary" type="submit"></button>
+        </form>
+      </section>
+      <aside id="settings">
+        <section aria-labelledby="rules-title">
+          <h2 id="rules-title"></h2>
+          <div id="rules"></div>
+        </section>
+        <section aria-labelledby="phone-title">
+          <h2 id="phone-title"></h2>
+          <div id="phones"></div>
+          <div id="pairing"></div>
+          <button id="connect" type="button"></button>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

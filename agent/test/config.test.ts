@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ConfigError, readConfig } from '../src/config.ts';
+
+const base = { OPENROUTER_BASE_URL: 'http://sprite.internal/v1/gateway/openrouter/abc/' };
+
+test('defaults', () => {
+  const config = readConfig(base);
+  assert.equal(config.port, 8080);
+  assert.equal(config.dailyModelLimit, 45);
+  assert.equal(config.publicUrl.origin, 'http://localhost:8080');
+  assert.ok(config.model.kind === 'openrouter');
+  assert.equal(config.model.baseUrl, 'http://sprite.internal/v1/gateway/openrouter/abc');
+  assert.equal(config.model.models.length, 3);
+});
+
+const refused: [string, Record<string, string>][] = [
+  ['a paid model', { ...base, OPENROUTER_MODELS: 'openai/gpt-5' }],
+  ['one paid model among free ones', { ...base, OPENROUTER_MODELS: 'a/b:free,openai/gpt-5' }],
+  ['a model that only looks free', { ...base, OPENROUTER_MODELS: 'a/b:free:nitro' }],
+  ['no models', { ...base, OPENROUTER_MODELS: ' , ' }],
+  ['no base URL', {}],
+  ['credentials in the base URL', { OPENROUTER_BASE_URL: 'https://user:key@openrouter.ai/api/v1' }],
+  ['another protocol', { OPENROUTER_BASE_URL: 'file:///etc/passwd' }],
+  ['a bad port', { ...base, PORT: '80a' }],
+  ['a public URL with a path', { ...base, PUBLIC_URL: 'https://example.org/app' }],
+  ['a fake model in production', { FAKE_MODEL: '1', NODE_ENV: 'production' }],
+];
+for (const [name, env] of refused) {
+  test(`refuses ${name}`, () => {
+    assert.throws(() => readConfig(env), ConfigError);
+  });
+}
+
+test('the fake model needs no base URL', () => {
+  assert.equal(readConfig({ FAKE_MODEL: '1' }).model.kind, 'demo');
+});

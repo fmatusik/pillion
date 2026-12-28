@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 13:20 CET
+Last update: 2026-12-28, 15:00 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) is due at the end of 2026-12-30.
@@ -9,16 +9,23 @@ Gate 2 (a rule written in the chat handles a real call) is due at the end of 202
 
 | Part | State | Checked with |
 | --- | --- | --- |
-| ANCS parser and call session (`android/core`) | Works | 28 unit tests on the JVM |
-| Android probe app (`android/app`) | Runs on the Samsung, subscribes to ANCS | Device log |
-| Rule contract (`contracts/`) | Written | Cases validated against the schema; no engine yet |
+| ANCS, rules and countdown (`android/core`) | Works | Unit tests on the JVM, including 34 rule cases shared with the agent |
+| Android app 0.3: call screen, riding mode, rules, pairing | Works on the emulator. On the Samsung only the start and the connection to the iPhone were seen | Scenarios below; device log |
+| Agent (`agent/`): chat, proposals, approval, phone API | Works **with a scripted model**. Never run with a real model or on a Sprite | 149 tests |
 | `fake-iphone` | Works | 5 tests of the simulator itself |
-| Agent, Sprite, connector | Not started | |
-| Whole app on the emulator | Works | 11 scenarios over the virtual radio (Netsim): pairing, answer, hang up, decline, unknown number, missing name, caller hangs up first, error 0xA3, two calls, lost link with a new UID, app restart |
+| Whole app on the emulator | Works | 26 scenarios: 24 over the virtual radio with the app, a simulated iPhone and a fake agent; 2 with the real agent server, one of them from a sentence in the chat to an answered call |
+| CI | See the pull request | Core, lint, build, agent and simulator tests. The emulator scenarios run only locally |
+
+The scenarios cover: answer, hang up, decline, unknown number, missing name, caller hangs up first, error 0xA3, two calls,
+lost link with a new UID, app restart, auto-answer after the delay, cancelled countdown, caller gives up during the
+countdown, no matching rule, unconfirmed and confirmed decline, riding mode off, a call older than the connection, no
+internet, invalid rules, a revoked phone, and what the phone sends to the agent.
+
+The scenarios need a quiet computer: they failed with timeouts while another job had used up the memory.
 
 ## Blocked
 
-- Sprite: needs the owner's Fly.io account.
+- Sprite and connector: need the owner's Fly.io and OpenRouter accounts.
 
 ## Hardware tests
 
@@ -40,7 +47,10 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S12 gloves | not tested | | |
 
 Extra check on hardware: the app was killed and reinstalled 4 times while the iPhone was connected. It subscribed to
-ANCS again every time, after 1 to 11 seconds. Earlier versions got stuck here.
+ANCS again every time, after 1 to 11 seconds. Earlier versions got stuck here. After the update to 0.3 it took 5 seconds.
+
+Still to be seen on the iPhone: whether it marks calls that began before the connection (flag `PreExisting`). Rules skip
+such calls, and the simulator sets the flag as Apple documents it. The device log prints the flags.
 
 ## Real model requests (limit: 15 a day)
 

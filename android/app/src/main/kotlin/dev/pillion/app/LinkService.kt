@@ -1,115 +1,114 @@
 package dev.pillion.app
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
-import android.util.Log
-import dev.pillion.core.ancs.CallAction
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
+import android.provider.Settings
+import dev.pillion.app.ui.MainActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
-/** Keeps the Bluetooth link alive while the app is not on screen. */
+/** Keeps the link to the iPhone alive while the app is not on screen, and brings the app up for a call. */
 class LinkService : Service() {
-    private var link: PhoneLink? = null
+    private val scope = CoroutineScope(Dispatchers.Main)
+    private val controller get() = (application as PillionApp).controller
+    private val notifications get() = getSystemService(NotificationManager::class.java)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        if (link == null) {
-            val hid = intent?.getBooleanExtra(EXTRA_HID, false) ?: false
-            link = AncsLink(applicationContext, Hub, hid).also {
-                Hub.link = it
-                it.start()
+    override fun onCreate() {
+        super.onCreate()
+        notifications.createNotificationChannel(
+            NotificationChannel(LINK_CHANNEL, getString(R.string.channel_link), NotificationManager.IMPORTANCE_LOW),
+        )
+        notifications.createNotificationChannel(
+            NotificationChannel(CALL_CHANNEL, getString(R.string.channel_calls), NotificationManager.IMPORTANCE_HIGH)
+                // The iPhone rings already.
+                .apply { setSound(null, null) },
+        )
+        startForeground(LINK_ID, linkNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        controller.startLink()
+        scope.launch {
+            controller.state.map { it.isRinging }.distinctUntilChanged().collect { ringing ->
+                if (ringing) showCall() else notifications.cancel(CALL_ID)
             }
         }
-        return START_REDELIVER_INTENT
     }
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+
     override fun onDestroy() {
-        link?.stop()
-        link = null
-        Hub.link = null
+        scope.cancel()
+        controller.stopLink()
         super.onDestroy()
     }
 
-    private fun notification(): Notification {
-        val channel = NotificationChannel(CHANNEL, "Połączenie z iPhone'em", NotificationManager.IMPORTANCE_LOW)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    /** Navigation is probably on screen. Covering it needs a permission; without it, Android shows a banner. */
+    private fun showCall() {
+        if (MainActivity.isVisible) return
+        val intent = MainActivity.callIntent(this)
+        if (Settings.canDrawOverlays(this)) startActivity(intent)
+        val open = PendingIntent.getActivity(this, 1, intent, PendingIntent.FLAG_IMMUTABLE)
+        val notification = Notification.Builder(this, CALL_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(getString(R.string.incoming_call))
+            .setCategory(Notification.CATEGORY_CALL)
+            .setContentIntent(open)
+            // Turns the screen on when the phone is locked.
+            .setFullScreenIntent(open, true)
+            .setAutoCancel(true)
+            .build()
+        notifications.notify(CALL_ID, notification)
+    }
+
+    private fun linkNotification(): Notification {
         val open = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE,
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle("Pillion działa")
-            .setContentText("Czeka na połączenia z iPhone'a")
+        return Notification.Builder(this, LINK_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(getString(R.string.link_running))
             .setContentIntent(open)
             .setOngoing(true)
             .build()
     }
 
-    /** Connects the service with the screen. Everything here is read on the main thread. */
-    object Hub : PhoneLink.Listener {
-        private val main = Handler(Looper.getMainLooper())
-        private val time = DateTimeFormatter.ofPattern("HH:mm:ss")
-        private val lines = ArrayDeque<String>()
+    companion object {
+        private const val LINK_CHANNEL = "link"
+        private const val CALL_CHANNEL = "calls"
+        private const val LINK_ID = 1
+        private const val CALL_ID = 2
+        val BLUETOOTH_PERMISSIONS =
+            arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE)
 
-        @Volatile
-        var link: PhoneLink? = null
-        var state = LinkState()
-            private set
-        var onChange: (() -> Unit)? = null
-
-        val logText: String get() = lines.joinToString("\n")
-
-        fun perform(uid: UInt, action: CallAction) {
-            link?.perform(uid, action)
-        }
-
-        override fun onState(state: LinkState) {
-            main.post {
-                this.state = state
-                onChange?.invoke()
+        /** Does nothing without the Bluetooth permissions: Android would not let the service run. */
+        fun start(context: Context) {
+            val allowed = BLUETOOTH_PERMISSIONS.all {
+                context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
             }
-        }
-
-        override fun onLog(message: String) {
-            Log.i(TAG, message)
-            val line = "${LocalTime.now().format(time)}  $message"
-            main.post {
-                lines.addFirst(line)
-                while (lines.size > MAX_LINES) lines.removeLast()
-                onChange?.invoke()
-            }
+            if (allowed) context.startForegroundService(Intent(context, LinkService::class.java))
         }
     }
+}
 
-    companion object {
-        private const val TAG = "Pillion"
-        private const val CHANNEL = "link"
-        private const val NOTIFICATION_ID = 1
-        private const val EXTRA_HID = "hid"
-        private const val MAX_LINES = 200
-
-        fun start(context: Context, advertiseHid: Boolean) {
-            context.startForegroundService(
-                Intent(context, LinkService::class.java).putExtra(EXTRA_HID, advertiseHid),
-            )
-        }
-
-        fun stop(context: Context) {
-            context.stopService(Intent(context, LinkService::class.java))
+/** Starts the link after a reboot and after an update, without anyone opening the app. */
+class StartReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> LinkService.start(context)
         }
     }
 }

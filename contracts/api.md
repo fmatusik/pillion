@@ -12,8 +12,10 @@ Exchanges a one-time code, shown on the chat page, for a token. No authenticatio
 - Request: `{"code": "K7M2QX9P"}`. Eight characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. The server ignores case,
   spaces and dashes.
 - `200`: `{"token": "<43 characters, base64url of 32 random bytes>"}`
+- `400 invalid_json`, `413 body_too_large` (over 16 KiB): not a request of the app.
 - `401 invalid_code`: wrong, used or expired. A code works once, for 10 minutes.
-- `429 too_many_attempts`: more than 10 wrong codes in 10 minutes, for the whole server.
+- `429 too_many_attempts`: 10 wrong guesses were made while this code was valid, by anyone. A new code from the chat page
+  starts from zero.
 
 The QR code holds `pillion://pair?server=<url-encoded https origin>&code=<code>`.
 

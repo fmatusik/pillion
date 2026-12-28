@@ -33,7 +33,7 @@ DATA_SOURCE = UUID("22EAC6E9-24D6-4BB5-BE44-B36ACE7C7BFB")
 
 EVENT_ADDED, EVENT_MODIFIED, EVENT_REMOVED = 0, 1, 2
 CATEGORY_INCOMING_CALL, CATEGORY_SOCIAL, CATEGORY_ACTIVE_CALL = 1, 4, 12
-POSITIVE_ACTION, NEGATIVE_ACTION = 1 << 3, 1 << 4
+PRE_EXISTING, POSITIVE_ACTION, NEGATIVE_ACTION = 1 << 2, 1 << 3, 1 << 4
 UNKNOWN_COMMAND, INVALID_COMMAND, INVALID_PARAMETER, ACTION_FAILED = 0xA0, 0xA1, 0xA2, 0xA3
 
 
@@ -61,11 +61,11 @@ class AncsServer:
         self._next_uid = 1
 
     def new_session(self) -> None:
-        """A new subscriber sees everything that is still active, under new UIDs."""
+        """A new subscriber sees everything that is still active, under new UIDs and marked as older."""
         current = list(self.notifications.values())
         self.notifications.clear()
         for item in current:
-            self.add(item.title, item.category, item.flags)
+            self.add(item.title, item.category, item.flags | PRE_EXISTING)
 
     def add(self, title: str, category: int, flags: int) -> int:
         uid = self._next_uid

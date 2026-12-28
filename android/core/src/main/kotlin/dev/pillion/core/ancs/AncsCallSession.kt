@@ -6,13 +6,17 @@ enum class CallPhase { RINGING, ACTIVE }
 data class PhoneCall(
     val uid: UInt,
     val phase: CallPhase,
-    /** Null until the iPhone tells us; empty when it has no name for the caller. */
+    /** Null until the iPhone tells us, or for good if [nameLookupFailed]; empty when it has no name for the caller. */
     val callerName: String?,
     val canAnswer: Boolean,
     val canDecline: Boolean,
     val canHangUp: Boolean,
     /** Action already sent to the iPhone, so that a second tap does nothing. */
     val pendingAction: CallAction? = null,
+    /** We do not know who is calling. Not the same as a caller without a name. */
+    val nameLookupFailed: Boolean = false,
+    /** The call was already there when the phones connected. */
+    val preExisting: Boolean = false,
 )
 
 /**
@@ -83,7 +87,7 @@ class AncsCallSession(private val listener: Listener) {
             }
             is TitleResponseAssembler.Result.Malformed -> {
                 listener.log("Bad Data Source response: ${result.reason}")
-                finishTitle(uid, "")
+                finishTitle(uid, null)
             }
         }
     }
@@ -95,7 +99,7 @@ class AncsCallSession(private val listener: Listener) {
         writing = null
         if (status != 0) listener.log("$command failed: ${Ancs.describeStatus(status)}")
         when (command) {
-            is Command.GetTitle -> if (status != 0 && titleUid == command.uid) finishTitle(command.uid, "")
+            is Command.GetTitle -> if (status != 0 && titleUid == command.uid) finishTitle(command.uid, null)
             is Command.Perform -> {
                 if (status == 0) {
                     listener.log("iPhone accepted ${command.action}")
@@ -112,7 +116,7 @@ class AncsCallSession(private val listener: Listener) {
     fun onTitleTimeout(uid: UInt) {
         if (closed || titleUid != uid) return
         listener.log("Timed out waiting for the caller name")
-        finishTitle(uid, "")
+        finishTitle(uid, null)
     }
 
     /** Returns false if the action is not possible: unknown call, not offered, or already sent. */
@@ -157,6 +161,8 @@ class AncsCallSession(private val listener: Listener) {
             canHangUp = !ringing && event.canDecline,
             // An action sent to a ringing call is over once the call is in progress.
             pendingAction = known?.pendingAction?.takeIf { known.phase == phase },
+            nameLookupFailed = known?.nameLookupFailed ?: false,
+            preExisting = known?.preExisting ?: event.isPreExisting,
         )
         if (next == known) return
         // A tap meant for a ringing call must never reach the call in progress: both use the same action id.
@@ -180,10 +186,11 @@ class AncsCallSession(private val listener: Listener) {
         // A lookup in flight is left alone: its late fragments must not be read as the next caller's name.
     }
 
-    private fun finishTitle(uid: UInt, title: String) {
+    /** [title] is null when the lookup failed. */
+    private fun finishTitle(uid: UInt, title: String?) {
         titleUid = null
         assembler = null
-        update(uid) { it.copy(callerName = title) }
+        update(uid) { it.copy(callerName = title, nameLookupFailed = title == null) }
         pump()
     }
 

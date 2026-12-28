@@ -1,3 +1,75 @@
 <resources>
-    <string name="app_name">Pillion</string>
+    <string name="app_name" translatable="false">Pillion</string>
+
+    <string name="answer">ANSWER</string>
+    <string name="decline">DECLINE</string>
+    <string name="hang_up">HANG UP</string>
+    <string name="cancel_countdown">CANCEL</string>
+    <string name="incoming_call">Incoming call</string>
+    <string name="call_in_progress">In call</string>
+    <string name="answering_in">Answering in %d</string>
+    <string name="declining_in">Declining in %d</string>
+    <string name="sending_answer">Answering…</string>
+    <string name="sending_decline">Declining…</string>
+    <string name="sending_hang_up">Hanging up…</string>
+    <string name="caller_loading">…</string>
+    <string name="caller_unknown">Unknown number</string>
+
+    <string name="status_off">Off</string>
+    <string name="status_bluetooth_off">Turn Bluetooth on</string>
+    <string name="status_waiting">Looking for the iPhone</string>
+    <string name="status_connecting">Connecting to the iPhone</string>
+    <string name="status_pairing">Confirm pairing on both phones</string>
+    <string name="status_needs_permission">Allow notifications for this phone on the iPhone</string>
+    <string name="status_ready">Connected to the iPhone</string>
+    <string name="status_failed">Bluetooth problem, see Setup</string>
+
+    <string name="riding_on">RIDING</string>
+    <string name="riding_off">NOT RIDING</string>
+    <string name="riding_hint_on">Rules for riding are on. Tap to switch off.</string>
+    <string name="riding_hint_off">Tap when you set off.</string>
+
+    <string name="rules">Rules</string>
+    <string name="rules_empty">No rules yet. Every call is only shown.</string>
+    <string name="rule_disabled">off</string>
+    <string name="caller_any">Anyone</string>
+    <string name="caller_no_name">Unknown numbers</string>
+    <string name="rule_answer">%1$s: answer after %2$d s</string>
+    <string name="rule_decline">%1$s: decline after %2$d s</string>
+    <string name="rule_show">%1$s: only show</string>
+    <string name="when_riding">when riding</string>
+    <string name="when_not_riding">when not riding</string>
+
+    <string name="sync">Sync</string>
+    <string name="sync_running">Syncing…</string>
+    <string name="sync_done">Rules are up to date</string>
+    <string name="sync_offline">No connection to the agent. The saved rules still work.</string>
+    <string name="sync_wrong_code">Wrong or expired code</string>
+    <string name="sync_too_many">Too many attempts. Wait 10 minutes.</string>
+    <string name="sync_pair_again">The agent no longer knows this phone. Connect it again in Setup.</string>
+    <string name="sync_bad_answer">The agent answered with something invalid. The saved rules stay.</string>
+
+    <string name="setup">Setup</string>
+    <string name="back">Back</string>
+    <string name="setup_phone">This phone</string>
+    <string name="allow">Allow</string>
+    <string name="allowed">Allowed</string>
+    <string name="permission_bluetooth">Bluetooth, to talk to the iPhone</string>
+    <string name="permission_notifications">Notifications, to wake the screen for a call</string>
+    <string name="permission_overlay">Show over other apps, so that calls cover navigation</string>
+    <string name="permission_battery">No battery limits, to stay connected all day</string>
+    <string name="setup_iphone">iPhone</string>
+    <string name="setup_iphone_steps">1. On the iPhone, open Settings, then Bluetooth.\n2. Tap this phone’s name and confirm on both phones.\n3. Allow it to show notifications.</string>
+    <string name="setup_agent">Agent</string>
+    <string name="agent_connected">Connected to %s</string>
+    <string name="agent_address">Address</string>
+    <string name="agent_code">Code from the chat page</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect and delete rules</string>
+    <string name="agent_bad_address">This is not an https address</string>
+    <string name="diagnostics">Diagnostics</string>
+
+    <string name="channel_link">Link to the iPhone</string>
+    <string name="channel_calls">Calls</string>
+    <string name="link_running">Watching for calls</string>
 </resources>

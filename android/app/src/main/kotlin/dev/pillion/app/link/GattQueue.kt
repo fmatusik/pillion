@@ -1,4 +1,4 @@
-package dev.pillion.app
+package dev.pillion.app.link
 
 import android.os.Handler
 

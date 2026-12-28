@@ -210,7 +210,7 @@ class AncsCallSessionTest {
         session.onCommandResult(0)
         event(Ancs.EVENT_ADDED, 8)
         session.onTitleTimeout(7u)
-        assertEquals("", out.calls.first().callerName)
+        assertTrue(out.calls.first().nameLookupFailed)
         assertEquals(listOf(7u, 8u), out.requested)
         session.onCommandResult(0)
         session.onDataSource(titleResponse(7u, "Ania"))
@@ -222,8 +222,23 @@ class AncsCallSessionTest {
     fun `a failed lookup leaves the call answerable`() {
         event(Ancs.EVENT_ADDED, 7)
         session.onCommandResult(0xA2)
-        assertEquals("", out.calls.single().callerName)
+        assertNull(out.calls.single().callerName)
+        assertTrue(out.calls.single().nameLookupFailed)
         assertTrue(session.perform(7u, CallAction.ANSWER))
+    }
+
+    @Test
+    fun `a caller without a name is not a failed lookup`() {
+        ring(7, "")
+        assertEquals("", out.calls.single().callerName)
+        assertFalse(out.calls.single().nameLookupFailed)
+    }
+
+    @Test
+    fun `remembers that a call was there before the session`() {
+        event(Ancs.EVENT_ADDED, 7, flags = 0x1C)
+        event(Ancs.EVENT_MODIFIED, 7, flags = 0x18)
+        assertTrue(out.calls.single().preExisting)
     }
 
     @Test

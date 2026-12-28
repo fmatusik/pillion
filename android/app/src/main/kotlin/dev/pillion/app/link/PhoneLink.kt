@@ -1,17 +1,9 @@
-package dev.pillion.app
+package dev.pillion.app.link
 
 import dev.pillion.core.ancs.CallAction
 import dev.pillion.core.ancs.PhoneCall
 
-enum class LinkStatus(val label: String) {
-    OFF("Wyłączony"),
-    WAITING("Czekam na iPhone'a"),
-    CONNECTED("Połączono, przygotowuję…"),
-    PAIRING("Parowanie: potwierdź na obu telefonach"),
-    NEEDS_PERMISSION("Zezwól na powiadomienia dla tego urządzenia w iPhonie"),
-    READY("Gotowe: czekam na połączenia"),
-    ERROR("Błąd, zobacz log"),
-}
+enum class LinkStatus { OFF, BLUETOOTH_OFF, WAITING, CONNECTING, PAIRING, NEEDS_PERMISSION, READY, FAILED }
 
 data class LinkState(
     val status: LinkStatus = LinkStatus.OFF,
@@ -24,6 +16,7 @@ interface PhoneLink {
     fun stop()
     fun perform(uid: UInt, action: CallAction)
 
+    /** Called on any thread. */
     interface Listener {
         fun onState(state: LinkState)
         /** Diagnostics. Never contains caller names or full Bluetooth addresses. */
