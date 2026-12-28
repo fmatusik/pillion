@@ -1,8 +1,9 @@
 # Status
 
-Last update: 2026-12-28, 12:20 CET
+Last update: 2026-12-28, 13:20 CET
 
-**Stage:** 0 and 1. Gate 1 (a real call answered from the Samsung) is due 2026-12-29, 14:00 CET. **Passed with an Instagram call; to be confirmed with a cellular call.**
+**Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
+Gate 2 (a rule written in the chat handles a real call) is due at the end of 2026-12-30.
 
 ## What works, and how we know
 
@@ -26,13 +27,13 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | Test | Result | Date | Notes |
 | --- | --- | --- | --- |
 | S1 pairing | **pass** | 2026-12-28 | Listed in iOS Bluetooth settings without mode B. The log shows "Subscribed to ANCS"; the screen kept an old status (fixed). The link timed out once, 15 s after subscribing, and came back in 1.5 s. The headset dropped from the iPhone once during pairing; cause unknown, watch it in S4. |
-| S2 caller name | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: name correct, shown at the same moment as on the iPhone, cleared after hanging up. Matches the device log. Not yet tried with a cellular call. |
-| S3 answer | **pass** (Instagram call) | 2026-12-28 | Device log: the iPhone accepted the action 58 ms after the tap. Cellular call still to do. |
-| S4 audio in the headset | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: both sides heard each other through the headset. Cellular call still to do. |
-| S5 decline | not tested | | |
+| S2 caller name | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: name correct, shown at the same moment as on the iPhone, cleared after hanging up. Matches the device log. Confirmed with a cellular call the same day. |
+| S3 answer | **pass** (Instagram call) | 2026-12-28 | Device log: the iPhone accepted the action 58 ms after the tap. Confirmed with a cellular call the same day. |
+| S4 audio in the headset | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: both sides heard each other through the headset. Confirmed with a cellular call the same day. |
+| S5 decline | **pass** | 2026-12-28 | Device log: accepted 83 ms after the tap. |
 | S6 locked iPhone in a pocket | not tested | | |
 | S7 30 minutes idle, screen off | not tested | | Good sign: the same app process went from 00:24 to 11:50 on 2026-12-28 and then answered a call. |
-| S8 reconnect after walking away | not tested | | |
+| S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. |
 | S9 restart of each phone | not tested | | |
 | S10 auto-answer and cancel | not tested | | |
 | S11 no internet on the Samsung | not tested | | |
@@ -62,7 +63,7 @@ ANCS again every time, after 1 to 11 seconds. Earlier versions got stuck here.
 
 After gate 2, unless something turns out to be trivial:
 
-- [ ] Hang up a call in progress from the Samsung. **Built and unit-tested, not tried on the phones.**
+- [x] Hang up a call in progress from the Samsung. **Works on the phones** (2026-12-28, accepted in 36 ms).
 - [ ] Mute the microphone.
 - [ ] Switch the speaker.
 - [ ] Keypad (DTMF) during a call.

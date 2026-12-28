@@ -3,6 +3,7 @@
 Shared by the Android app and the agent. Both must return the same result for every case.
 
 - `rule.schema.json`: the shape of one rule. Everything the model produces is validated against it.
+- `api.md`: how the phone pairs with the agent and downloads rules.
 - `rule-cases.json`: a list of rules, a call, and the expected decision.
 
 ## How a decision is made
