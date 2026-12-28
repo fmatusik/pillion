@@ -59,8 +59,10 @@ const pl = {
   otherContact: 'inny kontakt',
   unknownCaller: 'nieznany numer',
   overlaps: 'Nakładające się reguły',
-  overlapWins: (winner, loser, call) => `${winner} ma pierwszeństwo przed: ${loser} Przykład: ${call}.`,
-  overlapTie: (first, second, call) => `Remis, więc połączenie będzie tylko pokazane: ${first} ${second} Przykład: ${call}.`,
+  overlapWins: (winner, loser, call) =>
+    `Dwie reguły pasują do połączenia: ${call}. Pierwszeństwo ma: ${winner} Ustępuje: ${loser}`,
+  overlapTie: (first, second, call) =>
+    `Dwie reguły pasują do połączenia: ${call}. Żadna nie ma pierwszeństwa, więc telefon tylko je pokaże. ${first} ${second}`,
   callExample: (caller, riding) => `${caller}, ${riding ? 'podczas jazdy' : 'poza jazdą'}`,
   confirmDecline: 'Zgadzam się, żeby telefon sam odrzucał połączenia według tych reguł.',
   approve: 'Zatwierdź',
@@ -179,8 +181,9 @@ const en = {
   otherContact: 'another contact',
   unknownCaller: 'unknown number',
   overlaps: 'Overlapping rules',
-  overlapWins: (winner, loser, call) => `${winner} It takes precedence over: ${loser} Example: ${call}.`,
-  overlapTie: (first, second, call) => `A tie, so the call is only shown: ${first} ${second} Example: ${call}.`,
+  overlapWins: (winner, loser, call) => `Two rules match this call: ${call}. This one wins: ${winner} This one gives way: ${loser}`,
+  overlapTie: (first, second, call) =>
+    `Two rules match this call: ${call}. Neither wins, so the phone only shows it. ${first} ${second}`,
   callExample: (caller, riding) => `${caller}, ${riding ? 'while riding' : 'while not riding'}`,
   confirmDecline: 'I agree that the phone declines calls on its own by these rules.',
   approve: 'Approve',

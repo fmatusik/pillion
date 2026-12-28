@@ -103,7 +103,8 @@ async function submit() {
   }
   sending = null;
   await refresh();
-  input.focus();
+  // On a touch screen this would open the keyboard over the answer.
+  if (matchMedia('(pointer: fine)').matches) input.focus();
 }
 
 async function refresh() {
@@ -138,7 +139,9 @@ function showError(code) {
   box.textContent = code === null ? '' : (t.errors[code] ?? t.errors.other);
 }
 
-const isBusy = () => sending !== null || state?.busy === true;
+function isBusy() {
+  return sending !== null || state?.busy === true;
+}
 
 function render() {
   const { messages, demo, modelCalls } = state;
@@ -200,10 +203,12 @@ function scrollToEnd() {
   if (position === scrolledTo) return;
   scrolledTo = position;
   const scroller = element('scroller');
-  const target = element('proposal').firstElementChild;
-  // A long proposal starts at its title, not at its buttons.
-  if (target !== null && target.offsetHeight > scroller.clientHeight) target.scrollIntoView({ block: 'start' });
-  else scroller.scrollTop = scroller.scrollHeight;
+  scroller.scrollTop = scroller.scrollHeight;
+  // With a long proposal, starts at the answer above it instead of at its buttons.
+  const answer = element('messages').lastElementChild;
+  if (state.proposal !== null && !isBusy() && answer.getBoundingClientRect().top < scroller.getBoundingClientRect().top) {
+    answer.scrollIntoView({ block: 'start' });
+  }
 }
 
 function renderSettings() {

@@ -7,9 +7,15 @@ const message = document.getElementById('message');
 document.documentElement.lang = language;
 document.title = `Pillion: ${t.login}`;
 
-const token = location.hash.slice(1);
-history.replaceState(null, '', location.pathname);
-await (token === '' ? resume() : logIn(token));
+// Opening a login link while this page is already open changes only the fragment and does not load the page again.
+addEventListener('hashchange', start);
+await start();
+
+async function start() {
+  const token = location.hash.slice(1);
+  history.replaceState(null, '', location.pathname);
+  await (token === '' ? resume() : logIn(token));
+}
 
 /** A link from another site arrives without the session cookie, so an owner who is logged in can land here. */
 async function resume() {
