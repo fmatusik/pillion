@@ -74,7 +74,7 @@ async def test_cancelling_a_countdown_from_the_notification(ui, iphone, countdow
     await asyncio.sleep(2)
     # The text changes every second, and a screen dump waits for a quiet second. This is the middle button of the banner
     # on the screen of the "pillion" AVD.
-    await ui.shell("input tap 385 426")
+    await ui.shell("input tap 505 428")
     await ui.open_notifications()
     await ui.wait_for("Dzwoni")
     await asyncio.sleep(15)
