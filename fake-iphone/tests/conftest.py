@@ -4,12 +4,12 @@ import pathlib
 
 import pytest_asyncio
 
+from fake_agent import CODE, FakeAgent
 from fake_iphone import FakeIphone
 from phone_ui import PAIR_BUTTONS, PhoneUi
 
 APK = pathlib.Path(__file__).parents[2] / "android/app/build/outputs/apk/debug/app-debug.apk"
-READY = "Gotowe: czekam na połączenia"
-IDLE = "Nikt nie dzwoni"
+READY = "Połączono z iPhone’em"
 
 
 @pytest_asyncio.fixture(scope="session")
@@ -26,7 +26,8 @@ async def paired_iphone(ui: PhoneUi, tmp_path_factory):
     await ui.restart_app()
     iphone = FakeIphone("android-netsim", tmp_path_factory.mktemp("keys") / "keys.json")
     await iphone.start()
-    async with asyncio.timeout(60):
+    # Android has just restarted Bluetooth and draws its dialog for the first time: slow on a busy computer.
+    async with asyncio.timeout(150):
         while not iphone.ready.is_set():
             await ui.tap(*PAIR_BUTTONS)
             await asyncio.sleep(0.5)
@@ -47,7 +48,30 @@ async def iphone(ui: PhoneUi, paired_iphone: FakeIphone):
     async with asyncio.timeout(60):
         await paired_iphone.ready.wait()
     await ui.wait_for(READY)
-    await ui.wait_for(IDLE)
     ancs.actions.clear()
     ancs.title_requests.clear()
     return paired_iphone
+
+
+@pytest_asyncio.fixture(scope="session")
+async def paired_agent(ui: PhoneUi, paired_iphone: FakeIphone):
+    """Connects the phone to the agent once, through a pairing link and the Connect button."""
+    agent = FakeAgent()
+    await ui.open_pairing_link(agent.url, CODE)
+    await ui.scroll_to("Połącz")
+    assert agent.requests == [], "a link alone must not connect the phone"
+    assert await ui.tap("Połącz")
+    await ui.wait_for(f"Połączono z {agent.url}")
+    await ui.shell("input keyevent BACK")
+    yield agent
+    agent.close()
+
+
+@pytest_asyncio.fixture
+async def agent(ui: PhoneUi, iphone: FakeIphone, paired_agent: FakeAgent):
+    """A paired agent without rules, with the phone in riding mode."""
+    paired_agent.publish()
+    if await ui.tap("NIE JADĘ"):
+        await ui.wait_for("JADĘ")
+    paired_agent.requests.clear()
+    return paired_agent

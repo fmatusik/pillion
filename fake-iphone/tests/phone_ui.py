@@ -6,8 +6,10 @@ import asyncio
 import os
 import re
 import xml.etree.ElementTree as ElementTree
+from urllib.parse import quote
 
 PACKAGE = "dev.pillion.app"
+ADB_TIMEOUT = 60
 PAIR_BUTTONS = {"Pair", "PAIR", "Pair & connect", "PAIR & CONNECT"}
 
 
@@ -26,16 +28,26 @@ class PhoneUi:
         process = await asyncio.create_subprocess_exec(
             self._adb, "-s", self._serial, *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT
         )
-        output, _ = await process.communicate()
+        try:
+            async with asyncio.timeout(ADB_TIMEOUT):
+                output, _ = await process.communicate()
+        except TimeoutError:
+            process.kill()
+            raise AssertionError(f"adb {' '.join(args)} did not finish in {ADB_TIMEOUT} s") from None
         return output.decode(errors="replace")
 
     async def install(self, apk: str) -> None:
         output = await self.adb("install", "-r", "-g", apk)
         assert "Success" in output, output
+        await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales pl")
 
     async def restart_app(self) -> None:
         await self.shell(f"am force-stop {PACKAGE}")
-        await self.shell(f"am start -W -n {PACKAGE}/.MainActivity")
+        await self._start(f"-n {PACKAGE}/.ui.MainActivity")
+
+    async def _start(self, intent: str) -> None:
+        output = await self.shell(f"am start -W {intent}")
+        assert "Error" not in output, output
 
     async def nodes(self) -> list[ElementTree.Element]:
         output = await self.shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && cat /sdcard/ui.xml")
@@ -59,8 +71,23 @@ class PhoneUi:
                 return True
         return False
 
-    async def is_enabled(self, label: str) -> bool:
-        return any(n.get("text") == label and n.get("enabled") == "true" for n in await self.nodes())
+    async def is_visible(self, label: str) -> bool:
+        return label in await self.texts()
+
+    async def scroll_to(self, *labels: str) -> None:
+        for _ in range(6):
+            if set(labels) & set(await self.texts()):
+                return
+            await self.shell("input swipe 540 1700 540 900 200")
+        raise AssertionError(f"{labels} not found on this screen")
+
+    async def open_pairing_link(self, server: str, code: str) -> None:
+        link = f"pillion://pair?server={quote(server, safe='')}&code={code}"
+        await self._start(f"-a android.intent.action.VIEW -d '{link}' {PACKAGE}")
+
+    async def set_internet(self, enabled: bool) -> None:
+        state = "enable" if enabled else "disable"
+        await self.shell(f"svc wifi {state}; svc data {state}")
 
     async def wait_for(self, text: str, timeout: float = 15) -> None:
         seen: list[str] = []
