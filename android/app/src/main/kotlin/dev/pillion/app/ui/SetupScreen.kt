@@ -58,17 +58,11 @@ fun SetupScreen(
         OutlinedButton(onClick = close, modifier = Modifier.heightIn(min = 56.dp)) {
             Text(stringResource(R.string.back), fontSize = 18.sp)
         }
+        // Someone who came through a pairing link wants to connect, not to look for the button.
+        if (link != null) AgentSection(state, link, pair, unpair)
         Section(R.string.setup_phone) { permissions.forEach { PermissionRow(it) } }
         Section(R.string.setup_iphone) { Text(stringResource(R.string.setup_iphone_steps), fontSize = 18.sp) }
-        Section(R.string.setup_agent) {
-            if (state.paired) {
-                Text(stringResource(R.string.agent_connected, state.server.orEmpty()), fontSize = 18.sp)
-                OutlinedButton(onClick = unpair) { Text(stringResource(R.string.disconnect), fontSize = 18.sp) }
-            } else {
-                PairingForm(state, link, pair)
-            }
-            SyncLine(state.sync)
-        }
+        if (link == null) AgentSection(state, null, pair, unpair)
         Section(R.string.diagnostics) {
             SelectionContainer {
                 Text(log.joinToString("\n"), color = Colors.muted, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
@@ -82,6 +76,20 @@ private fun Section(title: Int, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(title), fontSize = 24.sp, fontWeight = FontWeight.Bold)
         content()
+    }
+}
+
+@Composable
+private fun AgentSection(state: AppState, link: PairingLink?, pair: (String, String) -> Unit, unpair: () -> Unit) {
+    val offersAnotherAgent = link != null && AgentClient.parseServer(link.server) != state.server
+    Section(R.string.setup_agent) {
+        if (state.paired && !offersAnotherAgent) {
+            Text(stringResource(R.string.agent_connected, state.server.orEmpty()), fontSize = 18.sp)
+            OutlinedButton(onClick = unpair) { Text(stringResource(R.string.disconnect), fontSize = 18.sp) }
+        } else {
+            PairingForm(state, link, pair)
+        }
+        SyncLine(state.sync)
     }
 }
 

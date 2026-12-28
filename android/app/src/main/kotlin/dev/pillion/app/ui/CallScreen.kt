@@ -77,13 +77,26 @@ fun CallScreen(state: AppState, call: PhoneCall, perform: (CallAction) -> Unit, 
     }
 
     Column(Modifier.fillMaxSize().background(Colors.background)) {
-        Caller(headline, caller, emphasize = countdown != null, Modifier.weight(1f))
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val headlineColor = if (countdown != null) Colors.active else Colors.muted
         if (landscape) {
+            // Too low for two lines: the name stands next to the headline.
+            Row(
+                Modifier.weight(1f).padding(horizontal = 20.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Headline(headline, headlineColor)
+                CallerName(caller, maxLines = 1, Modifier.weight(1f))
+            }
             Row(Modifier.weight(2f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 buttons.forEach { Pad(it, Modifier.weight(1f).fillMaxHeight()) }
             }
         } else {
+            Column(Modifier.weight(1f).padding(20.dp), verticalArrangement = Arrangement.Center) {
+                Headline(headline, headlineColor)
+                CallerName(caller, maxLines = 2)
+            }
             Column(Modifier.weight(2f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 buttons.forEach { Pad(it, Modifier.weight(1f).fillMaxWidth()) }
             }
@@ -92,23 +105,17 @@ fun CallScreen(state: AppState, call: PhoneCall, perform: (CallAction) -> Unit, 
 }
 
 @Composable
-private fun Caller(headline: String, caller: String, emphasize: Boolean, modifier: Modifier) {
-    Column(modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.Center) {
-        Text(
-            headline,
-            color = if (emphasize) Colors.active else Colors.muted,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-        BasicText(
-            caller,
-            style = TextStyle(color = Colors.text, fontWeight = FontWeight.Bold, lineHeight = 1.1.em),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = 72.sp),
-        )
-    }
-}
+private fun Headline(text: String, color: Color) = Text(text, color = color, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+
+@Composable
+private fun CallerName(name: String, maxLines: Int, modifier: Modifier = Modifier) = BasicText(
+    name,
+    modifier,
+    style = TextStyle(color = Colors.text, fontWeight = FontWeight.Bold, lineHeight = 1.1.em),
+    maxLines = maxLines,
+    overflow = TextOverflow.Ellipsis,
+    autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = 72.sp),
+)
 
 @Composable
 private fun Pad(button: BigButton, modifier: Modifier) {
