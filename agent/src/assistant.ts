@@ -81,13 +81,18 @@ export class Assistant {
     };
   }
 
-  /** Throws `busy` at once when another message is being handled; otherwise resolves when the turn is over. */
+  /**
+   * Throws `busy` at once when another message is being handled; otherwise resolves when the turn is over. The listener
+   * is not called before this returns.
+   */
   send(text: string, listener: ProgressListener): Promise<void> {
     this.#refuseWhileBusy();
     this.#busy = true;
-    return this.#handle(text, listener).finally(() => {
-      this.#busy = false;
-    });
+    return Promise.resolve()
+      .then(() => this.#handle(text, listener))
+      .finally(() => {
+        this.#busy = false;
+      });
   }
 
   async #handle(text: string, listener: ProgressListener): Promise<void> {

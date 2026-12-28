@@ -6,10 +6,12 @@ import { applyChanges, isEmpty, type ChangeSet } from './changes.ts';
 
 const MAX_SIMULATIONS = 24;
 
+/** `other` stands for any contact without a rule, `unknown` for a caller without a name. */
+type CallerKind = 'contact' | 'other' | 'unknown';
+
 export interface Simulation {
   call: Call;
-  /** `other` stands for any contact without a rule, `unknown` for a caller without a name. */
-  caller: 'contact' | 'other' | 'unknown';
+  caller: CallerKind;
   /** Who chose this call: the model, or the server to be sure that every draft is tested. */
   source: 'agent' | 'server';
   decision: Decision;
@@ -19,7 +21,7 @@ export interface Proposal {
   id: string;
   changes: ChangeSet;
   simulations: Simulation[];
-  conflicts: Conflict[];
+  conflicts: (Conflict & { caller: CallerKind })[];
   /** Names that the owner should check, see `unconfirmedNames` below. */
   unconfirmedNames: string[];
   needsDeclineConfirmation: boolean;
@@ -42,7 +44,8 @@ export function buildProposal(input: {
   if (isEmpty(changes)) return null;
 
   const rules = applyChanges(approved, changes);
-  const simulations = runSimulations(approved, changes, rules, agentCalls);
+  const other = otherContact([...approved, ...rules]);
+  const simulations = runSimulations(approved, changes, rules, agentCalls, other);
   const untested = changes.drafts.filter(
     ({ rule }) => !simulations.some(({ call }) => matches(rule, call)),
   );
@@ -53,7 +56,9 @@ export function buildProposal(input: {
     id: randomUUID(),
     changes,
     simulations,
-    conflicts: findConflicts(rules).filter(({ ruleIds }) => ruleIds.some((id) => draftIds.has(id))),
+    conflicts: findConflicts(rules)
+      .filter(({ ruleIds }) => ruleIds.some((id) => draftIds.has(id)))
+      .map((conflict) => ({ ...conflict, caller: callerKind(conflict.example, other) })),
     unconfirmedNames: changes.drafts.flatMap(({ rule }) => unconfirmedNames(rule, ownerText, approved)),
     needsDeclineConfirmation: changes.drafts.some(({ rule }) => rule.action === 'decline'),
     incomplete,
@@ -76,8 +81,8 @@ function runSimulations(
   changes: ChangeSet,
   rules: readonly Rule[],
   agentCalls: readonly Call[],
+  other: string,
 ): Simulation[] {
-  const other = otherContact([...approved, ...rules]);
   const essential = changes.drafts.map(({ rule }) => callsMatching(rule, other)[0]!);
   const outgoing = approved.filter(
     ({ id }) => changes.removals.includes(id) || changes.drafts.some(({ replaces }) => replaces === id),
@@ -109,7 +114,7 @@ function runSimulations(
   return [...simulations.values()];
 }
 
-function callerKind({ callerName }: Call, other: string): Simulation['caller'] {
+function callerKind({ callerName }: Call, other: string): CallerKind {
   if (normalizeName(callerName) === '') return 'unknown';
   return callerName === other ? 'other' : 'contact';
 }
