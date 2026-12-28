@@ -82,6 +82,8 @@ class MainActivity : ComponentActivity() {
             controller.state.map { it.isRinging }.distinctUntilChanged().collectLatest { ringing ->
                 if (ringing || !cameForCall) return@collectLatest
                 delay(GIVE_BACK_MS)
+                // Opened by hand in the meantime: the rider wants to see it.
+                if (!cameForCall) return@collectLatest
                 cameForCall = false
                 moveTaskToBack(true)
             }
