@@ -26,12 +26,12 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | Test | Result | Date | Notes |
 | --- | --- | --- | --- |
 | S1 pairing | **pass** | 2026-12-28 | Listed in iOS Bluetooth settings without mode B. The log shows "Subscribed to ANCS"; the screen kept an old status (fixed). The link timed out once, 15 s after subscribing, and came back in 1.5 s. The headset dropped from the iPhone once during pairing; cause unknown, watch it in S4. |
-| S2 caller name | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: name correct, shown at the same moment as on the iPhone, cleared after hanging up. Device log not collected (Wi-Fi debugging had dropped). Not yet tried with a cellular call. |
-| S3 answer | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: answered at once. Cellular call still to do. |
+| S2 caller name | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: name correct, shown at the same moment as on the iPhone, cleared after hanging up. Matches the device log. Not yet tried with a cellular call. |
+| S3 answer | **pass** (Instagram call) | 2026-12-28 | Device log: the iPhone accepted the action 58 ms after the tap. Cellular call still to do. |
 | S4 audio in the headset | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: both sides heard each other through the headset. Cellular call still to do. |
 | S5 decline | not tested | | |
 | S6 locked iPhone in a pocket | not tested | | |
-| S7 30 minutes idle, screen off | not tested | | |
+| S7 30 minutes idle, screen off | not tested | | Good sign: the same app process went from 00:24 to 11:50 on 2026-12-28 and then answered a call. |
 | S8 reconnect after walking away | not tested | | |
 | S9 restart of each phone | not tested | | |
 | S10 auto-answer and cancel | not tested | | |
@@ -68,5 +68,8 @@ After gate 2, unless something turns out to be trivial:
 - [ ] Keypad (DTMF) during a call.
 
 Hanging up uses ANCS category 12 ("Active Call"), which Apple does not document. Developers report that it works since
-about iOS 14. ANCS has no mute, speaker or keypad. The app logs the iPhone's service list, to see whether iOS offers
-another way.
+about iOS 14. ANCS has no mute, speaker or keypad.
+
+The iPhone 17 Pro (iOS 27.2.1) offers these services over Bluetooth LE: 1800, 1801, 180A, 180F, 1805, ANCS, Apple Media
+Service (89D3502B) and two private Apple ones (D0611E78, 9FA480E0). There is no Telephone Bearer Service (184C), so mute,
+speaker and keypad have no direct route. The only idea left is acting as a Bluetooth keyboard; not investigated.
