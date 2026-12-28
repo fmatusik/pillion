@@ -54,9 +54,12 @@ async def iphone(ui: PhoneUi, paired_iphone: FakeIphone):
     return paired_iphone
 
 
-@pytest_asyncio.fixture(scope="session")
+@pytest_asyncio.fixture(scope="module")
 async def paired_agent(ui: PhoneUi, paired_iphone: FakeIphone):
-    """Connects the phone to the agent once, through a pairing link and the Connect button."""
+    """
+    Connects the phone to the agent, through a pairing link and the Connect button. Once per file, because another file
+    may have connected the phone to a different agent.
+    """
     agent = FakeAgent()
     await ui.open_pairing_link(agent.url, CODE)
     await ui.scroll_to("POŁĄCZ")
