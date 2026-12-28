@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 00:25 CET
+Last update: 2026-12-28, 12:20 CET
 
 **Stage:** 0 and 1. Gate 1 (a real call answered from the Samsung) is due 2026-12-29, 14:00 CET. **Passed with an Instagram call; to be confirmed with a cellular call.**
 
@@ -11,9 +11,9 @@ Last update: 2026-12-28, 00:25 CET
 | ANCS parser and call session (`android/core`) | Works | 28 unit tests on the JVM |
 | Android probe app (`android/app`) | Runs on the Samsung, subscribes to ANCS | Device log |
 | Rule contract (`contracts/`) | Written | Cases validated against the schema; no engine yet |
-| `fake-iphone` | Not started | Bumble 0.0.236 installs on Python 3.12 |
+| `fake-iphone` | Works | 5 tests of the simulator itself |
 | Agent, Sprite, connector | Not started | |
-| Emulator tests | Not started | |
+| Whole app on the emulator | Works | 11 scenarios over the virtual radio (Netsim): pairing, answer, hang up, decline, unknown number, missing name, caller hangs up first, error 0xA3, two calls, lost link with a new UID, app restart |
 
 ## Blocked
 

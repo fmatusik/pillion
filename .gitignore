@@ -24,3 +24,4 @@ btsnoop*
 bugreport*
 /data/
 agent/data/
+.fake-iphone-keys.json
