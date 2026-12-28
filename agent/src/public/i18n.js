@@ -7,7 +7,7 @@ const pl = {
   chat: 'Rozmowa',
   settings: 'Reguły i telefon',
 
-  emptyTitle: 'Napisz, co robić z połączeniami',
+  emptyTitle: 'Napisz, co robić z\u00a0połączeniami',
   emptyText: 'Agent zamieni to na reguły, sprawdzi je na próbnych połączeniach i pokaże do zatwierdzenia.',
   examples: [
     'Gdy jadę, odbieraj od żony, a resztę tylko pokazuj',

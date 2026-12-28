@@ -195,6 +195,20 @@ test('security headers', async (t) => {
   }
 });
 
+test('every file the style sheet names is served, and only fonts are cached', async (t) => {
+  const server = await start(t);
+  const css = await (await server.request('GET', '/assets/style.css')).text();
+  const files = new Set([...css.matchAll(/url\('([^']+)'\)/g)].map(([, name]) => name));
+  assert.ok(files.size > 0);
+  for (const file of files) {
+    const { status, headers } = await server.request('GET', `/assets/${file}`);
+    assert.equal(status, 200, file);
+    const isFont = file!.endsWith('.woff2');
+    assert.equal(headers.get('content-type'), isFont ? 'font/woff2' : 'image/svg+xml');
+    assert.equal(headers.get('cache-control'), isFont ? 'public, max-age=31536000, immutable' : 'no-store');
+  }
+});
+
 test('invalid bodies', async (t) => {
   const server = await start(t);
   await server.logIn();

@@ -9,7 +9,7 @@ const MAX_MESSAGE_CHARACTERS = 1000;
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy':
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; " +
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -54,7 +54,11 @@ export function createApp({ store, access, assistant, publicUrl, log }: AppOptio
   const sendAsset = (response: ServerResponse, name: string): void => {
     const asset = assets.get(name);
     if (asset === undefined) throw new HttpError(404, 'not_found');
-    response.writeHead(200, { 'Content-Type': asset.type, 'Content-Length': asset.body.length });
+    response.writeHead(200, {
+      'Content-Type': asset.type,
+      'Content-Length': asset.body.length,
+      ...(asset.type === 'font/woff2' && { 'Cache-Control': 'public, max-age=31536000, immutable' }),
+    });
     response.end(asset.body);
   };
   const sendState = (response: ServerResponse): void => sendJson(response, 200, assistant.publicState());
