@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 15:00 CET
+Last update: 2026-12-28, 21:30 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) is due at the end of 2026-12-30.
@@ -10,7 +10,7 @@ Gate 2 (a rule written in the chat handles a real call) is due at the end of 202
 | Part | State | Checked with |
 | --- | --- | --- |
 | ANCS, rules and countdown (`android/core`) | Works | Unit tests on the JVM, including 34 rule cases shared with the agent |
-| Android app 0.5: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung only the start and the connection to the iPhone were seen since 0.3 | Scenarios below; device log |
+| Android app 0.5: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung: the call notification, the choice of a language and the connection work; rules were not tried | Scenarios below; device log |
 | Agent (`agent/`): chat, proposals, approval, phone API | Works **with a scripted model**. Never run with a real model or on a Sprite | 150 tests |
 | `fake-iphone` | Works | 5 tests of the simulator itself |
 | Whole app on the emulator | Works | 32 scenarios: 30 over the virtual radio with the app, a simulated iPhone and a fake agent; 2 with the real agent server, one of them from a sentence in the chat to an answered call |
@@ -23,7 +23,7 @@ internet, invalid rules, a revoked phone, and what the phone sends to the agent.
 
 A call no longer covers the app in use, such as navigation. It is announced with the system's call notification, whose
 buttons answer, decline, cancel a countdown and hang up. The full call screen opens by itself only on a locked or dark
-phone. Five scenarios cover this. How One UI draws the notification over navigation is still to be seen on the Samsung.
+phone. Five scenarios cover this, and it works over Google Maps on the Samsung.
 
 The app speaks ten languages, chosen in Setup: English, Polish, German, French, Spanish, Portuguese (Portugal), Italian,
 Simplified Chinese, Japanese and Korean. No native speaker has checked the eight new ones. The words "Answer", "Decline"
@@ -50,6 +50,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S3 answer | **pass** (Instagram call) | 2026-12-28 | Device log: the iPhone accepted the action 58 ms after the tap. Confirmed with a cellular call the same day. |
 | S4 audio in the headset | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: both sides heard each other through the headset. Confirmed with a cellular call the same day. |
 | S5 decline | **pass** | 2026-12-28 | Device log: accepted 83 ms after the tap. |
+| Notification over navigation | **pass** | 2026-12-28 | Version 0.5 over Google Maps. Reported by the tester: navigation stayed on screen, caller and buttons visible and large enough, sound in the headset, and the call was on top of the list when hanging up. Device log: answer accepted in 0.13 s, hang-up in 0.04 s. |
 | S6 locked iPhone in a pocket | not tested | | |
 | S7 30 minutes idle, screen off | not tested | | Good sign: the same app process went from 00:24 to 11:50 on 2026-12-28 and then answered a call. |
 | S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. |
