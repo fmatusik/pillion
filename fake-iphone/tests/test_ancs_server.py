@@ -67,8 +67,9 @@ def test_errors(ancs):
     assert ancs.handle_command(perform(uid, 0)) == 0
 
 
-def test_new_session_replaces_uids(ancs):
+def test_new_session_replaces_uids_and_marks_calls_as_older(ancs):
     old = ancs.ring("Ania")
     ancs.new_session()
     assert old not in ancs.notifications
+    assert ancs.source[-1][1] == 0x18 | 0x04
     assert ancs.handle_command(perform(old, 0)) == INVALID_PARAMETER

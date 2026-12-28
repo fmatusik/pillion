@@ -75,10 +75,11 @@ class PhoneUi:
         return label in await self.texts()
 
     async def scroll_to(self, *labels: str) -> None:
-        for _ in range(6):
+        for _ in range(10):
             if set(labels) & set(await self.texts()):
                 return
-            await self.shell("input swipe 540 1700 540 900 200")
+            # Slowly, so that the list stops where the finger does and nothing is skipped.
+            await self.shell("input swipe 540 1700 540 1000 1000")
         raise AssertionError(f"{labels} not found on this screen")
 
     async def open_pairing_link(self, server: str, code: str) -> None:
