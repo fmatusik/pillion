@@ -17,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import dev.pillion.app.LinkService.Hub
 import dev.pillion.core.ancs.CallAction
+import dev.pillion.core.ancs.CallPhase
 
 /** Stage 1 probe screen: only what the hardware tests need. The real interface replaces it. */
 class MainActivity : Activity() {
@@ -74,16 +75,21 @@ class MainActivity : Activity() {
         val state = Hub.state
         status.text = state.status.label
         log.text = Hub.logText
-        val call = state.calls.firstOrNull()
+        // A new ringing call matters more than the one in progress.
+        val call = state.calls.firstOrNull { it.phase == CallPhase.RINGING } ?: state.calls.firstOrNull()
+        val active = call?.phase == CallPhase.ACTIVE
+        val prefix = if (active) "Rozmowa" else "Dzwoni"
         caller.text = when {
             call == null -> "Nikt nie dzwoni"
-            call.callerName == null -> "Dzwoni…"
-            call.callerName.isNullOrBlank() -> "Dzwoni: numer nieznany"
-            else -> "Dzwoni: ${call.callerName}"
+            call.callerName == null -> "$prefix…"
+            call.callerName.isNullOrBlank() -> "$prefix: numer nieznany"
+            else -> "$prefix: ${call.callerName}"
         }
         val idle = call != null && call.pendingAction == null
+        val negative = if (active) CallAction.HANG_UP else CallAction.DECLINE
+        decline.text = if (active) "ROZŁĄCZ" else "ODRZUĆ"
         bind(answer, idle && call.canAnswer) { call?.let { Hub.perform(it.uid, CallAction.ANSWER) } }
-        bind(decline, idle && call.canDecline) { call?.let { Hub.perform(it.uid, CallAction.DECLINE) } }
+        bind(decline, idle && (call.canDecline || call.canHangUp)) { call?.let { Hub.perform(it.uid, negative) } }
     }
 
     private fun bind(button: Button, enabled: Boolean, action: () -> Unit) {

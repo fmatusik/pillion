@@ -12,11 +12,11 @@ class AncsCallSessionTest {
         val writes = mutableListOf<ByteArray>()
         val requested = mutableListOf<UInt>()
         val logs = mutableListOf<String>()
-        var calls = emptyList<IncomingCall>()
+        var calls = emptyList<PhoneCall>()
 
         override fun writeControlPoint(command: ByteArray) { writes += command }
         override fun onTitleRequested(uid: UInt) { requested += uid }
-        override fun onCallsChanged(calls: List<IncomingCall>) { this.calls = calls }
+        override fun onCallsChanged(calls: List<PhoneCall>) { this.calls = calls }
         override fun log(message: String) { logs += message }
     }
 
@@ -35,7 +35,7 @@ class AncsCallSessionTest {
     @Test
     fun `shows the call at once, then its name`() {
         event(Ancs.EVENT_ADDED, 7)
-        assertEquals(listOf(IncomingCall(7u, null, canAnswer = true, canDecline = true)), out.calls)
+        assertEquals(listOf(PhoneCall(7u, CallPhase.RINGING, null, true, true, false)), out.calls)
         session.onCommandResult(0)
         session.onDataSource(titleResponse(7u, "Ania"))
         assertEquals("Ania", out.calls.single().callerName)
@@ -112,15 +112,53 @@ class AncsCallSessionTest {
 
     @Test
     fun `never requests content of other notifications`() {
-        for (category in 0..11) if (category != 1) event(Ancs.EVENT_ADDED, 7, category = category)
+        for (category in 0..20) if (category != 1 && category != 12) event(Ancs.EVENT_ADDED, 7, category = category)
         assertTrue(out.writes.isEmpty() && out.calls.isEmpty() && out.logs.isEmpty())
     }
 
     @Test
-    fun `undocumented categories are logged but never requested`() {
-        event(Ancs.EVENT_ADDED, 7, category = 12)
-        assertEquals(1, out.logs.size)
-        assertTrue(out.writes.isEmpty() && out.calls.isEmpty())
+    fun `hangs up a call in progress that has a new uid`() {
+        ring(7, "Ania")
+        session.perform(7u, CallAction.ANSWER)
+        session.onCommandResult(0)
+        event(Ancs.EVENT_REMOVED, 7)
+        event(Ancs.EVENT_ADDED, 8, flags = 0x10, category = 12)
+        session.onCommandResult(0)
+        session.onDataSource(titleResponse(8u, "Ania"))
+        val call = out.calls.single()
+        assertEquals(PhoneCall(8u, CallPhase.ACTIVE, "Ania", false, false, true), call)
+        assertFalse(session.perform(8u, CallAction.ANSWER))
+        assertFalse(session.perform(8u, CallAction.DECLINE))
+        assertTrue(session.perform(8u, CallAction.HANG_UP))
+        assertContentEquals(bytes(2, 8, 0, 0, 0, 1), out.writes.last())
+    }
+
+    @Test
+    fun `a call in progress may keep the uid of the ringing call`() {
+        ring(7, "Ania")
+        session.perform(7u, CallAction.ANSWER)
+        session.onCommandResult(0)
+        event(Ancs.EVENT_MODIFIED, 7, flags = 0x10, category = 12)
+        event(Ancs.EVENT_REMOVED, 7)
+        assertEquals(PhoneCall(7u, CallPhase.ACTIVE, "Ania", false, false, true), out.calls.single())
+        event(Ancs.EVENT_REMOVED, 7, category = 12)
+        assertTrue(out.calls.isEmpty())
+    }
+
+    @Test
+    fun `a queued decline never hangs up an answered call`() {
+        event(Ancs.EVENT_ADDED, 7)
+        assertTrue(session.perform(7u, CallAction.DECLINE))
+        event(Ancs.EVENT_MODIFIED, 7, flags = 0x10, category = 12)
+        session.onCommandResult(0)
+        assertEquals(1, out.writes.size)
+        assertNull(out.calls.single().pendingAction)
+    }
+
+    @Test
+    fun `a ringing call cannot be hung up`() {
+        ring(7, "Ania")
+        assertFalse(session.perform(7u, CallAction.HANG_UP))
     }
 
     @Test

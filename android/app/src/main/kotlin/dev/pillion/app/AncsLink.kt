@@ -27,7 +27,7 @@ import android.os.ParcelUuid
 import dev.pillion.core.ancs.Ancs
 import dev.pillion.core.ancs.AncsCallSession
 import dev.pillion.core.ancs.CallAction
-import dev.pillion.core.ancs.IncomingCall
+import dev.pillion.core.ancs.PhoneCall
 import java.util.UUID
 
 /**
@@ -52,7 +52,7 @@ class AncsLink(
 
     private var running = false
     private var status = LinkStatus.OFF
-    private var calls = emptyList<IncomingCall>()
+    private var calls = emptyList<PhoneCall>()
     private var server: BluetoothGattServer? = null
     private var peer: Peer? = null
 
@@ -412,7 +412,7 @@ class AncsLink(
                 handler.postDelayed({ session?.onTitleTimeout(uid) }, TITLE_TIMEOUT_MS)
             }
 
-            override fun onCallsChanged(calls: List<IncomingCall>) {
+            override fun onCallsChanged(calls: List<PhoneCall>) {
                 this@AncsLink.calls = calls
                 publish()
             }

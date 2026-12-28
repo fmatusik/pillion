@@ -8,7 +8,7 @@ Last update: 2026-12-28, 00:25 CET
 
 | Part | State | Checked with |
 | --- | --- | --- |
-| ANCS parser and call session (`android/core`) | Works | 24 unit tests on the JVM |
+| ANCS parser and call session (`android/core`) | Works | 28 unit tests on the JVM |
 | Android probe app (`android/app`) | Runs on the Samsung, subscribes to ANCS | Device log |
 | Rule contract (`contracts/`) | Written | Cases validated against the schema; no engine yet |
 | `fake-iphone` | Not started | Bumble 0.0.236 installs on Python 3.12 |
@@ -62,10 +62,11 @@ ANCS again every time, after 1 to 11 seconds. Earlier versions got stuck here.
 
 After gate 2, unless something turns out to be trivial:
 
-- [ ] Hang up a call in progress from the Samsung.
+- [ ] Hang up a call in progress from the Samsung. **Built and unit-tested, not tried on the phones.**
 - [ ] Mute the microphone.
 - [ ] Switch the speaker.
 - [ ] Keypad (DTMF) during a call.
 
-Open question: the ANCS specification only covers ringing calls. The app now logs the iPhone's service list and the
-header of notifications in undocumented categories, to see whether iOS offers any control of a call in progress.
+Hanging up uses ANCS category 12 ("Active Call"), which Apple does not document. Developers report that it works since
+about iOS 14. ANCS has no mute, speaker or keypad. The app logs the iPhone's service list, to see whether iOS offers
+another way.

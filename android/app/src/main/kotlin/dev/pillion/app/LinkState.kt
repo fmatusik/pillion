@@ -1,7 +1,7 @@
 package dev.pillion.app
 
 import dev.pillion.core.ancs.CallAction
-import dev.pillion.core.ancs.IncomingCall
+import dev.pillion.core.ancs.PhoneCall
 
 enum class LinkStatus(val label: String) {
     OFF("Wyłączony"),
@@ -15,7 +15,7 @@ enum class LinkStatus(val label: String) {
 
 data class LinkState(
     val status: LinkStatus = LinkStatus.OFF,
-    val calls: List<IncomingCall> = emptyList(),
+    val calls: List<PhoneCall> = emptyList(),
 )
 
 /** The Bluetooth layer behind an interface, so that tests can replace the radio. */

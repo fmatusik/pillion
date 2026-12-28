@@ -18,8 +18,8 @@ object Ancs {
 
     const val CATEGORY_INCOMING_CALL = 1
 
-    /** The specification ends at 11 (Entertainment) and reserves the rest. */
-    const val LAST_DOCUMENTED_CATEGORY = 11
+    /** Not in Apple's specification, which ends at 11. Developers report it since about iOS 14. */
+    const val CATEGORY_ACTIVE_CALL = 12
 
     const val COMMAND_GET_NOTIFICATION_ATTRIBUTES = 0
     const val COMMAND_PERFORM_NOTIFICATION_ACTION = 2
@@ -45,6 +45,9 @@ object Ancs {
 enum class CallAction(val id: Int) {
     ANSWER(0),
     DECLINE(1),
+
+    /** The negative action of a call in progress. */
+    HANG_UP(1),
 }
 
 /** One 8-byte Notification Source packet. */
