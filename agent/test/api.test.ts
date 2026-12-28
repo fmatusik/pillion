@@ -424,7 +424,7 @@ test('pairing: a code expires, and a new one replaces it', async (t) => {
   assert.equal((await pair(await create())).status, 200);
 });
 
-test('pairing: 10 wrong codes in 10 minutes block even the right one', async (t) => {
+test('pairing: 10 wrong guesses block even the right code, until the owner makes a new one', async (t) => {
   const server = await start(t);
   await server.logIn();
   const { code } = (await (await server.request('POST', '/api/pairing-code')).json()) as { code: string };
@@ -432,9 +432,18 @@ test('pairing: 10 wrong codes in 10 minutes block even the right one', async (t)
     assert.equal(await errorOf(await server.request('POST', '/api/pair', { code: wrong }), 401), 'invalid_code');
   }
   assert.equal(await errorOf(await server.request('POST', '/api/pair', { code }), 429), 'too_many_attempts');
-  server.advance(10 * MINUTE);
   const { code: next } = (await (await server.request('POST', '/api/pairing-code')).json()) as { code: string };
   assert.equal((await server.request('POST', '/api/pair', { code: next })).status, 200);
+});
+
+test('pairing: strangers cannot use up the attempts before there is a code', async (t) => {
+  const server = await start(t);
+  await server.logIn();
+  for (let attempt = 0; attempt < 20; attempt++) {
+    await errorOf(await server.request('POST', '/api/pair', { code: 'AAAAAAAA' }), 401);
+  }
+  const { code } = (await (await server.request('POST', '/api/pairing-code')).json()) as { code: string };
+  assert.equal((await server.request('POST', '/api/pair', { code })).status, 200);
 });
 
 test('a restart keeps everything', async (t) => {

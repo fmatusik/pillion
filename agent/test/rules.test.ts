@@ -47,6 +47,11 @@ test('the schema rejects what is not a rule', () => {
   for (const value of invalid) assert.notDeepEqual(ruleErrors(value), [], JSON.stringify(value));
 });
 
+test('a name of invisible characters matches nobody, not even a withheld number', () => {
+  const invisible = rule({ when: { caller: { match: 'exact', names: ['\u200b\u2060'] } } });
+  assert.equal(matches(invisible, { callerName: '', riding: true }), false);
+});
+
 test('a more specific rule wins a conflict', () => {
   const wife = rule({ when: { riding: true, caller: exact('Ania') } });
   const rest = rule({ action: 'show', delaySeconds: 0 });

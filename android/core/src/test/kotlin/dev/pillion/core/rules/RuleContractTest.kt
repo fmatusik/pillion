@@ -21,7 +21,7 @@ class RuleContractTest {
 
     @Test
     fun `decides every shared case like the agent`() {
-        assertTrue(cases.size >= 27)
+        assertTrue(cases.size >= 34)
         for (case in cases) {
             val call = case.getValue("call").jsonObject
             val expected = case.getValue("expected").jsonObject
@@ -39,6 +39,12 @@ class RuleContractTest {
                 case.getValue("name").jsonPrimitive.content,
             )
         }
+    }
+
+    @Test
+    fun `a name of invisible characters matches nobody, not even a withheld number`() {
+        val rules = parse(valid.replace("\"any\"", "\"exact\",\"names\":[\"\\u200b\\u2060\"]")).rules
+        assertEquals(Decision.SHOW, RuleEngine.decide(rules, "", riding = true))
     }
 
     private val valid = """{"id":"00000000-0000-4000-8000-000000000001","version":1,"enabled":true,

@@ -1,7 +1,6 @@
 package dev.pillion.core.rules
 
 import java.text.Normalizer
-import java.util.Locale
 
 /**
  * Decides what to do with a call. The rules are written down in contracts/README.md, and the agent has to
@@ -53,7 +52,14 @@ object RuleEngine {
             .replace(INVISIBLE, "")
             .replace(WHITESPACE, " ")
             .trim()
-            .lowercase(Locale.ROOT)
+            .map(::foldCase)
+            .joinToString("")
+
+    /** One character at a time, so "ß" does not become "ss". The agent does the same. */
+    private fun foldCase(character: Char): Char {
+        val upper = character.uppercase().singleOrNull() ?: character
+        return upper.lowercase().singleOrNull() ?: upper
+    }
 
     private val INVISIBLE = Regex("\\p{Cf}")
     private val WHITESPACE = Regex("[\\s\\p{Z}]+")

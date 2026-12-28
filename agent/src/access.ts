@@ -24,6 +24,10 @@ class FailureLimit {
   add(now: number): void {
     this.#failures.push(now);
   }
+
+  reset(): void {
+    this.#failures = [];
+  }
 }
 
 export type Attempt = { ok: true; token: string } | { ok: false; reason: 'invalid' | 'too_many_attempts' };
@@ -80,14 +84,18 @@ export class Access {
     this.#store.update((state) => {
       state.pairing = { codeHash: hashSecret(code), expiresAt };
     });
+    // The limit protects one code. Guesses at an old one must not lock the owner out of the new one.
+    this.#pairingFailures.reset();
     return { code, expiresAt };
   }
 
   pair(code: string): Attempt {
     const now = this.#now();
-    if (this.#pairingFailures.isReached(now)) return { ok: false, reason: 'too_many_attempts' };
     const { pairing } = this.#store.state;
-    if (pairing === null || pairing.expiresAt <= now || !sameHash(pairing.codeHash, hashSecret(cleanPairingCode(code)))) {
+    // Without a valid code there is nothing to guess.
+    if (pairing === null || pairing.expiresAt <= now) return { ok: false, reason: 'invalid' };
+    if (this.#pairingFailures.isReached(now)) return { ok: false, reason: 'too_many_attempts' };
+    if (!sameHash(pairing.codeHash, hashSecret(cleanPairingCode(code)))) {
       this.#pairingFailures.add(now);
       return { ok: false, reason: 'invalid' };
     }

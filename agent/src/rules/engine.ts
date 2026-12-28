@@ -30,7 +30,7 @@ function callerMatches(condition: CallerCondition, callerName: string): boolean 
       return isUnknownCaller(callerName);
     case 'exact': {
       const name = normalizeName(callerName);
-      return condition.names.some((candidate) => normalizeName(candidate) === name);
+      return name !== '' && condition.names.some((candidate) => normalizeName(candidate) === name);
     }
   }
 }
@@ -54,7 +54,7 @@ export function normalizeName(name: string): string {
   return Array.from(cleaned, foldCase).join('');
 }
 
-/** Folds one character at a time, like Kotlin's equals(ignoreCase = true), so "ß" does not become "ss". */
+/** Folds one character at a time, so "ß" does not become "ss". The Android app does the same. */
 function foldCase(character: string): string {
   const upper = character.toUpperCase();
   const single = upper.length === character.length ? upper : character;
