@@ -29,6 +29,12 @@ class CallNotifications(private val context: Context) {
                 // The iPhone rings already.
                 .apply { setSound(null, null) },
         )
+        // Not a banner, but above the silent notifications, where a call would be folded and hide its button.
+        manager.createNotificationChannel(
+            NotificationChannel(
+                ONGOING_CHANNEL, context.getString(R.string.call_in_progress), NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { setSound(null, null) },
+        )
     }
 
     fun showRinging(state: AppState, call: PhoneCall) = manager.notify(CALL_ID, ringing(state, call))
@@ -40,7 +46,7 @@ class CallNotifications(private val context: Context) {
     /** The permanent notification of the service: the call in progress, or that the app is waiting for one. */
     fun service(state: AppState): Notification {
         val call = state.calls.firstOrNull { it.phase == CallPhase.ACTIVE && it.canHangUp }
-        val builder = Notification.Builder(context, LINK_CHANNEL)
+        val builder = Notification.Builder(context, if (call == null) LINK_CHANNEL else ONGOING_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -103,6 +109,7 @@ class CallNotifications(private val context: Context) {
         private const val CALL_ID = 2
         private const val LINK_CHANNEL = "link"
         private const val CALL_CHANNEL = "calls"
+        private const val ONGOING_CHANNEL = "ongoing"
         private const val REQUEST_OPEN_APP = 0
         private const val REQUEST_OPEN_CALL = 1
         private const val ACTION_CANCEL_COUNTDOWN = "CANCEL_COUNTDOWN"

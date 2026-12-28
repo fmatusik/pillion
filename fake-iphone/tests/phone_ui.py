@@ -45,7 +45,7 @@ class PhoneUi:
         await self.shell("settings put global animator_duration_scale 0")
         # A busy host makes the system itself "not respond"; that dialog would sit on top of the app.
         await self.shell("settings put global hide_error_dialogs 1")
-        await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales pl")
+        await self.set_language("pl")
 
     async def restart_app(self) -> None:
         await self.clear_screen()
@@ -81,9 +81,15 @@ class PhoneUi:
         assert "mHeadsUpPinnedMode=" in state, "this Android does not tell whether a banner is up"
         return "mHeadsUpPinnedMode=true" in state
 
+    async def set_language(self, tag: str) -> None:
+        await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales {tag}")
+
     async def open_notifications(self) -> None:
-        await self.shell("cmd statusbar expand-notifications")
-        await asyncio.sleep(1)
+        async with asyncio.timeout(20):
+            # A list that is still closing ignores the request.
+            while "NotificationShade" not in await self.shell("dumpsys window | grep mCurrentFocus"):
+                await self.shell("cmd statusbar expand-notifications")
+                await asyncio.sleep(1)
 
     async def nodes(self) -> list[ElementTree.Element]:
         """What is on the screen. A failed dump is retried: it must never look like an empty screen."""

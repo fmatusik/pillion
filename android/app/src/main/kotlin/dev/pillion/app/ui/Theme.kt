@@ -15,6 +15,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -86,9 +88,14 @@ private val Archivo = FontFamily(
 )
 
 object Type {
+    /** Japanese and Korean break between words, as the other languages do. */
+    private val Lines = LineBreak(LineBreak.Strategy.HighQuality, LineBreak.Strictness.Strict, LineBreak.WordBreak.Phrase)
+
     /** Everything that has to be read. */
-    val text = TextStyle(fontFamily = Archivo, fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 1.35.em)
-    val name = TextStyle(fontFamily = Archivo, fontWeight = FontWeight.Bold, lineHeight = 1.05.em)
+    val text = TextStyle(fontFamily = Archivo, fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 1.35.em, lineBreak = Lines)
+    val name = TextStyle(
+        fontFamily = Archivo, fontWeight = FontWeight.Bold, lineHeight = 1.05.em, lineBreak = Lines, hyphens = Hyphens.Auto,
+    )
 
     /** Short words that work as a picture: the state and the actions. */
     val poster = TextStyle(

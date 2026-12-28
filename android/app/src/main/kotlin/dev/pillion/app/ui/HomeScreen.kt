@@ -138,7 +138,7 @@ private fun RidingPoster(riding: Boolean, setRiding: (Boolean) -> Unit, modifier
                 stringResource(if (riding) R.string.riding_on else R.string.riding_off),
                 style = Type.poster.copy(color = ink),
                 maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 36.sp, maxFontSize = 88.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 88.sp),
             )
             Text(stringResource(if (riding) R.string.riding_hint_on else R.string.riding_hint_off), color = ink)
         }

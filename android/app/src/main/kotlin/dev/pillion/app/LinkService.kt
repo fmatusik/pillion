@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.IBinder
 import android.os.PowerManager
 import dev.pillion.app.ui.MainActivity
@@ -52,6 +53,13 @@ class LinkService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         CallNotifications.handle(intent, controller)
         return START_STICKY
+    }
+
+    /** The owner chose another language. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        notifications.createChannels()
+        notifications.updateService(controller.state.value)
     }
 
     override fun onDestroy() {

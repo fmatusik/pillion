@@ -1,0 +1,77 @@
+<resources>
+    <string name="answer">ANNEHMEN</string>
+    <string name="decline">ABLEHNEN</string>
+    <string name="hang_up">AUFLEGEN</string>
+    <string name="cancel_countdown">STOPP</string>
+    <string name="cancel_countdown_short">Stopp</string>
+    <string name="incoming_call">Eingehender Anruf</string>
+    <string name="call_in_progress">Im Gespräch</string>
+    <string name="answering_in">Annahme in %d</string>
+    <string name="declining_in">Ablehnung in %d</string>
+    <string name="sending_answer">Nehme an…</string>
+    <string name="sending_decline">Lehne ab…</string>
+    <string name="sending_hang_up">Lege auf…</string>
+    <string name="caller_loading">…</string>
+    <string name="caller_unknown">Unbekannte Nummer</string>
+
+    <string name="status_off">Aus</string>
+    <string name="status_bluetooth_off">Bluetooth einschalten</string>
+    <string name="status_waiting">Suche das iPhone</string>
+    <string name="status_connecting">Verbinde mit dem iPhone</string>
+    <string name="status_pairing">Kopplung auf beiden Telefonen bestätigen</string>
+    <string name="status_needs_permission">Auf dem iPhone Mitteilungen für dieses Telefon erlauben</string>
+    <string name="status_ready">Mit dem iPhone verbunden</string>
+    <string name="status_failed">Bluetooth-Problem, siehe Einstellungen</string>
+
+    <string name="riding_on">ICH FAHRE</string>
+    <string name="riding_off">ICH STEHE</string>
+    <string name="riding_hint_on">Die Regeln für die Fahrt gelten. Zum Ausschalten tippen.</string>
+    <string name="riding_hint_off">Tippen, wenn du losfährst.</string>
+
+    <string name="rules">Regeln</string>
+    <string name="rules_empty">Noch keine Regeln. Jeder Anruf wird nur angezeigt.</string>
+    <string name="rule_disabled">aus</string>
+    <string name="caller_any">Alle</string>
+    <string name="caller_no_name">Unbekannte Nummern</string>
+    <string name="rule_answer">nach %d s annehmen</string>
+    <string name="rule_decline">nach %d s ablehnen</string>
+    <string name="rule_show">nur anzeigen</string>
+    <string name="when_riding">während der Fahrt</string>
+    <string name="when_not_riding">außerhalb der Fahrt</string>
+
+    <string name="sync">Abgleichen</string>
+    <string name="sync_running">Gleiche ab…</string>
+    <string name="sync_done">Die Regeln sind aktuell</string>
+    <string name="sync_offline">Keine Verbindung zum Agenten. Die gespeicherten Regeln gelten weiter.</string>
+    <string name="sync_wrong_code">Falscher oder abgelaufener Code</string>
+    <string name="sync_too_many">Zu viele Versuche. Warte 10 Minuten.</string>
+    <string name="sync_pair_again">Der Agent kennt dieses Telefon nicht mehr. Verbinde es in den Einstellungen neu.</string>
+    <string name="sync_bad_answer">Der Agent hat ungültig geantwortet. Die gespeicherten Regeln bleiben.</string>
+
+    <string name="setup">Einstellungen</string>
+    <string name="back">Zurück</string>
+    <string name="language">Sprache</string>
+    <!-- The tag of the language of this file: tells the app which one is in use. -->
+    <string name="language_tag">de</string>
+    <string name="setup_phone">Dieses Telefon</string>
+    <string name="allow">Erlauben</string>
+    <string name="allowed">Erlaubt</string>
+    <string name="permission_bluetooth">Bluetooth, um mit dem iPhone zu sprechen</string>
+    <string name="permission_notifications">Benachrichtigungen, um zu zeigen, wer anruft</string>
+    <string name="permission_full_screen">Vollbild, damit ein Anruf das gesperrte Telefon weckt</string>
+    <string name="permission_battery">Keine Akkubeschränkung, um den ganzen Tag verbunden zu bleiben</string>
+    <string name="setup_iphone">iPhone</string>
+    <string name="setup_iphone_steps">1. Öffne auf dem iPhone „Einstellungen“ und dann „Bluetooth“.\n2. Tippe auf den Namen dieses Telefons und bestätige auf beiden.\n3. Erlaube, dass Mitteilungen angezeigt werden.</string>
+    <string name="setup_agent">Agent</string>
+    <string name="agent_connected">Verbunden mit %s</string>
+    <string name="agent_address">Adresse</string>
+    <string name="agent_code">Code von der Chat-Seite</string>
+    <string name="connect">Verbinden</string>
+    <string name="disconnect">Trennen und Regeln löschen</string>
+    <string name="agent_bad_address">Das ist keine https-Adresse</string>
+    <string name="diagnostics">Diagnose</string>
+
+    <string name="channel_link">Verbindung zum iPhone</string>
+    <string name="channel_calls">Anrufe</string>
+    <string name="link_running">Wartet auf Anrufe</string>
+</resources>

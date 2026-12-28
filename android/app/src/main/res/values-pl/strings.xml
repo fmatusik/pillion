@@ -50,6 +50,9 @@
 
     <string name="setup">Ustawienia</string>
     <string name="back">Wróć</string>
+    <string name="language">Język</string>
+    <!-- The tag of the language of this file: tells the app which one is in use. -->
+    <string name="language_tag">pl</string>
     <string name="setup_phone">Ten telefon</string>
     <string name="allow">Zezwól</string>
     <string name="allowed">Zezwolono</string>
