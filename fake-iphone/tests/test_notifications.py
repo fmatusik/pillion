@@ -74,7 +74,7 @@ async def test_cancelling_a_countdown_from_the_notification(ui, iphone, countdow
     await asyncio.sleep(2)
     # The text changes every second, and a screen dump waits for a quiet second. This is the middle button of the banner
     # on the screen of the "pillion" AVD.
-    await ui.shell("input tap 385 426")
+    await ui.shell("input tap 505 428")
     await ui.open_notifications()
     await ui.wait_for("Dzwoni")
     await asyncio.sleep(15)
@@ -93,3 +93,27 @@ async def test_a_dark_screen_shows_the_whole_call_screen(ui, iphone, other_app):
     await ui.shell("input keyevent SLEEP")
     await asyncio.sleep(4)
     assert "Asleep" in await ui.shell("dumpsys power | grep mWakefulness=")
+
+
+@pytest_asyncio.fixture
+async def pin(ui, other_app):
+    """Without a PIN the emulator only goes dark, it does not lock."""
+    await ui.shell("locksettings set-pin 1234")
+    yield
+    await ui.shell("locksettings clear --old 1234; wm dismiss-keyguard")
+
+
+async def test_a_locked_phone_keeps_the_call_screen_until_the_call_ends(ui, iphone, pin):
+    await ui.shell("input keyevent SLEEP")
+    # Android locks some seconds after the screen goes dark.
+    await asyncio.sleep(8)
+    iphone.ancs.ring("Bartek")
+    await ui.tap_when_visible("ODBIERZ")
+    await wait_for_action(iphone, ("answer", "Bartek"))
+    # Longer than the app waits before it gives the screen back to navigation on an unlocked phone.
+    await asyncio.sleep(5)
+    await ui.tap_when_visible("ROZŁĄCZ")
+    await wait_for_action(iphone, ("answer", "Bartek"), ("hang_up", "Bartek"))
+    await asyncio.sleep(5)
+    assert "showing=true" in await ui.shell("dumpsys window policy | grep -w showing"), "the phone is still locked"
+    assert "NotificationShade" in await ui.shell("dumpsys window | grep mCurrentFocus"), "the lock screen is in front"

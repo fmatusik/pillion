@@ -2,6 +2,7 @@ package dev.pillion.app.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -69,15 +70,23 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             controller.state.map { it.isRinging to it.riding }.distinctUntilChanged().collect { (ringing, riding) ->
-                setShowWhenLocked(ringing)
                 setTurnScreenOn(ringing)
                 val keepOn = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if (ringing || riding) window.addFlags(keepOn) else window.clearFlags(keepOn)
             }
         }
         lifecycleScope.launch {
-            controller.state.map { it.isRinging }.distinctUntilChanged().collectLatest { ringing ->
+            controller.state.map { it.call != null }.distinctUntilChanged().collectLatest { inCall ->
+                // The iPhone ends the ringing call a moment before it reports the same call as active.
+                if (!inCall) delay(LOCK_AGAIN_MS)
+                setShowWhenLocked(inCall)
+            }
+        }
+        lifecycleScope.launch {
+            controller.state.map { it.isRinging to (it.call != null) }.distinctUntilChanged().collectLatest { (ringing, inCall) ->
                 if (ringing || !cameForCall) return@collectLatest
+                // Nothing to give back to but the lock screen, where hanging up is harder.
+                if (inCall && getSystemService(KeyguardManager::class.java).isKeyguardLocked) return@collectLatest
                 delay(GIVE_BACK_MS)
                 // Opened by hand in the meantime: the rider wants to see it.
                 if (!cameForCall) return@collectLatest
@@ -195,6 +204,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_CALL = "call"
         private const val GIVE_BACK_MS = 3_000L
+        private const val LOCK_AGAIN_MS = 500L
 
         private val mutableVisible = MutableStateFlow(false)
         val isVisible: StateFlow<Boolean> = mutableVisible.asStateFlow()
