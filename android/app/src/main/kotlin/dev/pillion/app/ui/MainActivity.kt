@@ -21,7 +21,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +34,9 @@ import dev.pillion.app.LinkService
 import dev.pillion.app.PillionApp
 import dev.pillion.app.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -46,7 +48,7 @@ class MainActivity : ComponentActivity() {
     private var pairingLink by mutableStateOf<PairingLink?>(null)
     private var permissions by mutableStateOf(emptyList<Permission>())
 
-    /** The app put itself over navigation for a call, and gives the screen back afterwards. */
+    /** Opened for a call from its notification: gives the screen back to navigation, or to the lock screen, afterwards. */
     private var cameForCall = false
 
     private val askPermissions =
@@ -54,17 +56,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is always dark, whatever the phone's theme is.
-        val bars = SystemBarStyle.dark(Color.TRANSPARENT)
+        val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         handle(intent)
         setContent {
             PillionTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    val state by controller.state.collectAsStateWithLifecycle()
-                    val log by controller.log.collectAsStateWithLifecycle()
-                    Content(state, log)
-                }
+                val state by controller.state.collectAsStateWithLifecycle()
+                val log by controller.log.collectAsStateWithLifecycle()
+                Iridescence(occasion = listOf(state.link, state.riding, state.call?.uid, inSetup))
+                Content(state, log)
             }
         }
         lifecycleScope.launch {
@@ -79,6 +79,8 @@ class MainActivity : ComponentActivity() {
             controller.state.map { it.isRinging }.distinctUntilChanged().collectLatest { ringing ->
                 if (ringing || !cameForCall) return@collectLatest
                 delay(GIVE_BACK_MS)
+                // Opened by hand in the meantime: the rider wants to see it.
+                if (!cameForCall) return@collectLatest
                 cameForCall = false
                 moveTaskToBack(true)
             }
@@ -96,7 +98,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        isVisible = true
+        mutableVisible.value = true
         permissions = checkPermissions()
     }
 
@@ -107,7 +109,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        isVisible = false
+        mutableVisible.value = false
         super.onStop()
     }
 
@@ -158,15 +160,22 @@ class MainActivity : ComponentActivity() {
         } else {
             emptyArray()
         }
-        return listOf(
+        val manager = getSystemService(NotificationManager::class.java)
+        // Android 14 lets the owner take this away. Before, installing the app was enough.
+        val fullScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            Permission(R.string.permission_full_screen, manager.canUseFullScreenIntent()) {
+                openSettings(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+            }
+        } else {
+            null
+        }
+        return listOfNotNull(
             Permission(R.string.permission_bluetooth, bluetooth.all(::isGranted)) { askPermissions.launch(bluetooth) },
             Permission(
                 R.string.permission_notifications,
-                getSystemService(NotificationManager::class.java).areNotificationsEnabled(),
+                manager.areNotificationsEnabled(),
             ) { askPermissions.launch(notifications) },
-            Permission(R.string.permission_overlay, Settings.canDrawOverlays(this)) {
-                openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-            },
+            fullScreen,
             Permission(
                 R.string.permission_battery,
                 getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
@@ -187,9 +196,8 @@ class MainActivity : ComponentActivity() {
         private const val EXTRA_CALL = "call"
         private const val GIVE_BACK_MS = 3_000L
 
-        @Volatile
-        var isVisible = false
-            private set
+        private val mutableVisible = MutableStateFlow(false)
+        val isVisible: StateFlow<Boolean> = mutableVisible.asStateFlow()
 
         fun callIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

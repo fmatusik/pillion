@@ -3,6 +3,7 @@
     <string name="decline">ODRZUĆ</string>
     <string name="hang_up">ROZŁĄCZ</string>
     <string name="cancel_countdown">ANULUJ</string>
+    <string name="cancel_countdown_short">Anuluj</string>
     <string name="incoming_call">Dzwoni</string>
     <string name="call_in_progress">Rozmowa</string>
     <string name="answering_in">Odbiorę za %d</string>
@@ -32,9 +33,9 @@
     <string name="rule_disabled">wyłączona</string>
     <string name="caller_any">Każdy</string>
     <string name="caller_no_name">Nieznane numery</string>
-    <string name="rule_answer">%1$s: odbierz po %2$d s</string>
-    <string name="rule_decline">%1$s: odrzuć po %2$d s</string>
-    <string name="rule_show">%1$s: tylko pokaż</string>
+    <string name="rule_answer">odbierz po %d s</string>
+    <string name="rule_decline">odrzuć po %d s</string>
+    <string name="rule_show">tylko pokaż</string>
     <string name="when_riding">gdy jadę</string>
     <string name="when_not_riding">gdy nie jadę</string>
 
@@ -53,8 +54,8 @@
     <string name="allow">Zezwól</string>
     <string name="allowed">Zezwolono</string>
     <string name="permission_bluetooth">Bluetooth, żeby łączyć się z iPhone’em</string>
-    <string name="permission_notifications">Powiadomienia, żeby połączenie włączało ekran</string>
-    <string name="permission_overlay">Wyświetlanie nad innymi aplikacjami, żeby połączenie zasłoniło nawigację</string>
+    <string name="permission_notifications">Powiadomienia, żeby pokazać, kto dzwoni</string>
+    <string name="permission_full_screen">Pełny ekran, żeby połączenie włączało zablokowany telefon</string>
     <string name="permission_battery">Bez ograniczeń baterii, żeby łącze działało cały dzień</string>
     <string name="setup_iphone">iPhone</string>
     <string name="setup_iphone_steps">1. Na iPhonie otwórz Ustawienia, potem Bluetooth.\n2. Dotknij nazwy tego telefonu i potwierdź na obu.\n3. Zezwól na pokazywanie powiadomień.</string>

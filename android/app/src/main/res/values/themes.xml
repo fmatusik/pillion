@@ -1,0 +1,6 @@
+<resources>
+    <!-- Only what is visible before the first frame. The app draws its own theme, see Theme.kt. -->
+    <style name="Theme.Pillion" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#C8C3D4</item>
+    </style>
+</resources>

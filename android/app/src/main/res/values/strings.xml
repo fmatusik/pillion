@@ -5,6 +5,7 @@
     <string name="decline">DECLINE</string>
     <string name="hang_up">HANG UP</string>
     <string name="cancel_countdown">CANCEL</string>
+    <string name="cancel_countdown_short">Cancel</string>
     <string name="incoming_call">Incoming call</string>
     <string name="call_in_progress">In call</string>
     <string name="answering_in">Answering in %d</string>
@@ -34,9 +35,9 @@
     <string name="rule_disabled">off</string>
     <string name="caller_any">Anyone</string>
     <string name="caller_no_name">Unknown numbers</string>
-    <string name="rule_answer">%1$s: answer after %2$d s</string>
-    <string name="rule_decline">%1$s: decline after %2$d s</string>
-    <string name="rule_show">%1$s: only show</string>
+    <string name="rule_answer">answer after %d s</string>
+    <string name="rule_decline">decline after %d s</string>
+    <string name="rule_show">only show</string>
     <string name="when_riding">when riding</string>
     <string name="when_not_riding">when not riding</string>
 
@@ -55,8 +56,8 @@
     <string name="allow">Allow</string>
     <string name="allowed">Allowed</string>
     <string name="permission_bluetooth">Bluetooth, to talk to the iPhone</string>
-    <string name="permission_notifications">Notifications, to wake the screen for a call</string>
-    <string name="permission_overlay">Show over other apps, so that calls cover navigation</string>
+    <string name="permission_notifications">Notifications, to show who is calling</string>
+    <string name="permission_full_screen">Full screen, to wake a locked phone for a call</string>
     <string name="permission_battery">No battery limits, to stay connected all day</string>
     <string name="setup_iphone">iPhone</string>
     <string name="setup_iphone_steps">1. On the iPhone, open Settings, then Bluetooth.\n2. Tap this phone’s name and confirm on both phones.\n3. Allow it to show notifications.</string>

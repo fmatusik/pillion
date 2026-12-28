@@ -11,8 +11,7 @@
     <!-- Only for downloading rules. Calls are handled without a network. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Bring the call screen up over navigation, or on a locked phone. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- The call screen on a dark or locked phone. Over another app a call is only a notification. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
@@ -20,10 +19,10 @@
         android:name=".PillionApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@drawable/ic_pillion"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.Pillion">
 
         <activity
             android:name=".ui.MainActivity"
