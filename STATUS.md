@@ -26,7 +26,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | Test | Result | Date | Notes |
 | --- | --- | --- | --- |
 | S1 pairing | **pass** | 2026-12-28 | Listed in iOS Bluetooth settings without mode B. The log shows "Subscribed to ANCS"; the screen kept an old status (fixed). The link timed out once, 15 s after subscribing, and came back in 1.5 s. The headset dropped from the iPhone once during pairing; cause unknown, watch it in S4. |
-| S2 caller name | not tested | | |
+| S2 caller name | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: name correct, shown at the same moment as on the iPhone, cleared after hanging up. Device log not collected (Wi-Fi debugging had dropped). Not yet tried with a cellular call. |
 | S3 answer | not tested | | |
 | S4 audio in the headset | not tested | | |
 | S5 decline | not tested | | |
