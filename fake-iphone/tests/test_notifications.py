@@ -31,6 +31,8 @@ async def countdown_rule(ui, agent):
 
 
 async def test_a_call_leaves_the_other_app_on_screen(ui, iphone, other_app):
+    # Must not push the call down and fold it, which would hide its button.
+    await ui.shell("cmd notification post -t Weather weather 'Rain in an hour'")
     uid = iphone.ancs.ring("Bartek")
     await ui.wait_for_banner(True)
     assert OTHER_APP in await ui.app_on_screen()
@@ -38,6 +40,10 @@ async def test_a_call_leaves_the_other_app_on_screen(ui, iphone, other_app):
     await ui.tap_when_visible("Answer")
     await wait_for_action(iphone, ("answer", "Bartek"))
     await ui.wait_for("Rozmowa")
+    # Android does not reorder an open list. The rider opens it again when the talk is over.
+    await ui.clear_screen()
+    await asyncio.sleep(1)
+    await ui.open_notifications()
     await ui.tap_when_visible("Hang Up")
     await wait_for_action(iphone, ("answer", "Bartek"), ("hang_up", "Bartek"))
     assert uid not in iphone.ancs.notifications

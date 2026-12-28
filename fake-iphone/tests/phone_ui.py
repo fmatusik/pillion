@@ -85,8 +85,11 @@ class PhoneUi:
         await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales {tag}")
 
     async def open_notifications(self) -> None:
-        await self.shell("cmd statusbar expand-notifications")
-        await asyncio.sleep(1)
+        async with asyncio.timeout(20):
+            # A list that is still closing ignores the request.
+            while "NotificationShade" not in await self.shell("dumpsys window | grep mCurrentFocus"):
+                await self.shell("cmd statusbar expand-notifications")
+                await asyncio.sleep(1)
 
     async def nodes(self) -> list[ElementTree.Element]:
         """What is on the screen. A failed dump is retried: it must never look like an empty screen."""
