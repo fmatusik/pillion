@@ -2,7 +2,7 @@
 
 Last update: 2026-12-28, 00:25 CET
 
-**Stage:** 0 and 1. Gate 1 (a real call answered from the Samsung) is due 2026-12-29, 14:00 CET. **Not reached yet.**
+**Stage:** 0 and 1. Gate 1 (a real call answered from the Samsung) is due 2026-12-29, 14:00 CET. **Passed with an Instagram call; to be confirmed with a cellular call.**
 
 ## What works, and how we know
 
@@ -27,8 +27,8 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | --- | --- | --- | --- |
 | S1 pairing | **pass** | 2026-12-28 | Listed in iOS Bluetooth settings without mode B. The log shows "Subscribed to ANCS"; the screen kept an old status (fixed). The link timed out once, 15 s after subscribing, and came back in 1.5 s. The headset dropped from the iPhone once during pairing; cause unknown, watch it in S4. |
 | S2 caller name | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: name correct, shown at the same moment as on the iPhone, cleared after hanging up. Device log not collected (Wi-Fi debugging had dropped). Not yet tried with a cellular call. |
-| S3 answer | not tested | | |
-| S4 audio in the headset | not tested | | |
+| S3 answer | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: answered at once. Cellular call still to do. |
+| S4 audio in the headset | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: both sides heard each other through the headset. Cellular call still to do. |
 | S5 decline | not tested | | |
 | S6 locked iPhone in a pocket | not tested | | |
 | S7 30 minutes idle, screen off | not tested | | |
@@ -57,3 +57,15 @@ ANCS again every time, after 1 to 11 seconds. Earlier versions got stuck here.
 - The $1 credit lasts 7 days; the $5 monthly allowance needs a card. Prizes are announced January 4 to 7.
 - Several developers report that ANCS accessories are missing from Bluetooth settings on iOS 18. Not a problem on
   iOS 27.2.1.
+
+## Backlog (requested by the owner)
+
+After gate 2, unless something turns out to be trivial:
+
+- [ ] Hang up a call in progress from the Samsung.
+- [ ] Mute the microphone.
+- [ ] Switch the speaker.
+- [ ] Keypad (DTMF) during a call.
+
+Open question: the ANCS specification only covers ringing calls. The app now logs the iPhone's service list and the
+header of notifications in undocumented categories, to see whether iOS offers any control of a call in progress.

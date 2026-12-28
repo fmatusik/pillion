@@ -330,6 +330,7 @@ class AncsLink(
     private fun onDiscovered(owner: Peer) {
         val hasAncs = owner.gatt.getService(Ancs.SERVICE) != null
         log("Services: ${owner.gatt.services.size}, ANCS ${if (hasAncs) "found" else "not found"}")
+        log("Service ids: " + owner.gatt.services.joinToString { it.uuid.toString().take(8) })
         val bonded = owner.device.bondState == BluetoothDevice.BOND_BONDED
         when {
             // Checked first: ANCS needs an encrypted link, and may only show up after pairing.

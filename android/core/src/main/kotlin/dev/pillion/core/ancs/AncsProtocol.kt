@@ -18,6 +18,9 @@ object Ancs {
 
     const val CATEGORY_INCOMING_CALL = 1
 
+    /** The specification ends at 11 (Entertainment) and reserves the rest. */
+    const val LAST_DOCUMENTED_CATEGORY = 11
+
     const val COMMAND_GET_NOTIFICATION_ATTRIBUTES = 0
     const val COMMAND_PERFORM_NOTIFICATION_ACTION = 2
 

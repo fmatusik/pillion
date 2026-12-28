@@ -52,7 +52,13 @@ class AncsCallSession(private val listener: Listener) {
             listener.log("Ignored malformed Notification Source packet (${packet.size} bytes)")
             return
         }
-        if (event.category != Ancs.CATEGORY_INCOMING_CALL) return
+        if (event.category != Ancs.CATEGORY_INCOMING_CALL) {
+            // Header only, to find out whether iOS reports a call in progress under a newer category.
+            if (event.category > Ancs.LAST_DOCUMENTED_CATEGORY) {
+                listener.log("Undocumented category ${event.category}: event ${event.eventId}, flags ${event.flags}")
+            }
+            return
+        }
 
         when (event.eventId) {
             Ancs.EVENT_ADDED, Ancs.EVENT_MODIFIED -> upsert(event)

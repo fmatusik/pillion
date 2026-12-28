@@ -117,6 +117,13 @@ class AncsCallSessionTest {
     }
 
     @Test
+    fun `undocumented categories are logged but never requested`() {
+        event(Ancs.EVENT_ADDED, 7, category = 12)
+        assertEquals(1, out.logs.size)
+        assertTrue(out.writes.isEmpty() && out.calls.isEmpty())
+    }
+
+    @Test
     fun `never logs a caller name`() {
         ring(7, "Ania")
         session.perform(7u, CallAction.ANSWER)
