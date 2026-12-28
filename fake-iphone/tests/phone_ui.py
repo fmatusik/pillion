@@ -44,12 +44,42 @@ class PhoneUi:
         await self.shell(f"cmd locale set-app-locales {PACKAGE} --user 0 --locales pl")
 
     async def restart_app(self) -> None:
+        await self.clear_screen()
         await self.shell(f"am force-stop {PACKAGE}")
         await self._start(f"-n {PACKAGE}/.ui.MainActivity")
 
     async def _start(self, intent: str) -> None:
         output = await self.shell(f"am start -W {intent}")
         assert "Error" not in output, output
+
+    async def clear_screen(self) -> None:
+        """Screen on, unlocked, and no notification panel in front of the app or of a system dialog."""
+        await self.shell("input keyevent WAKEUP; wm dismiss-keyguard; cmd statusbar collapse")
+
+    async def return_to_app(self) -> None:
+        await self.clear_screen()
+        await self._start(f"-n {PACKAGE}/.ui.MainActivity")
+
+    async def app_on_screen(self) -> str:
+        return await self.shell("dumpsys activity activities | grep topResumedActivity")
+
+    async def wait_for_banner(self, shown: bool, timeout: float = 10) -> None:
+        """The call banner over another app. It is a separate window, which a screen dump does not contain."""
+        try:
+            async with asyncio.timeout(timeout):
+                while await self._has_banner() != shown:
+                    await asyncio.sleep(0.2)
+        except TimeoutError:
+            raise AssertionError(f"banner {'did not appear' if shown else 'stayed'}") from None
+
+    async def _has_banner(self) -> bool:
+        state = await self.shell("dumpsys activity service com.android.systemui/.SystemUIService 2>/dev/null")
+        assert "mHeadsUpPinnedMode=" in state, "this Android does not tell whether a banner is up"
+        return "mHeadsUpPinnedMode=true" in state
+
+    async def open_notifications(self) -> None:
+        await self.shell("cmd statusbar expand-notifications")
+        await asyncio.sleep(1)
 
     async def nodes(self) -> list[ElementTree.Element]:
         """What is on the screen. A failed dump is retried: it must never look like an empty screen."""
@@ -76,6 +106,10 @@ class PhoneUi:
                 await self.shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
                 return True
         return False
+
+    async def tap_when_visible(self, label: str) -> None:
+        await self.wait_for(label)
+        assert await self.tap(label), f"{label!r} went away"
 
     async def is_visible(self, label: str) -> bool:
         return label in await self.texts()

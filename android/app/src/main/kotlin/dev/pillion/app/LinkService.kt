@@ -1,10 +1,6 @@
 package dev.pillion.app
 
 import android.Manifest
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -12,85 +8,71 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.IBinder
-import android.provider.Settings
+import android.os.PowerManager
 import dev.pillion.app.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** Keeps the link to the iPhone alive while the app is not on screen, and brings the app up for a call. */
+/** Keeps the link to the iPhone alive while the app is not on screen, and announces calls. */
 class LinkService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main)
     private val controller get() = (application as PillionApp).controller
-    private val notifications get() = getSystemService(NotificationManager::class.java)
+    private val notifications by lazy { CallNotifications(this) }
+
+    /** The ringing call that was already on the call screen. */
+    private var seen: UInt? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
-        notifications.createNotificationChannel(
-            NotificationChannel(LINK_CHANNEL, getString(R.string.channel_link), NotificationManager.IMPORTANCE_LOW),
+        notifications.createChannels()
+        startForeground(
+            CallNotifications.SERVICE_ID,
+            notifications.service(controller.state.value),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
         )
-        notifications.createNotificationChannel(
-            NotificationChannel(CALL_CHANNEL, getString(R.string.channel_calls), NotificationManager.IMPORTANCE_HIGH)
-                // The iPhone rings already.
-                .apply { setSound(null, null) },
-        )
-        startForeground(LINK_ID, linkNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         controller.startLink()
         scope.launch {
-            controller.state.map { it.isRinging }.distinctUntilChanged().collect { ringing ->
-                if (ringing) showCall() else notifications.cancel(CALL_ID)
-            }
+            combine(controller.state, MainActivity.isVisible, ::Pair)
+                .distinctUntilChanged { (old, wasVisible), (new, isVisible) ->
+                    wasVisible == isVisible && old.calls == new.calls && old.countdown == new.countdown
+                }
+                .collect { (state, isVisible) ->
+                    announceRinging(state, isVisible)
+                    notifications.updateService(state)
+                }
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        CallNotifications.handle(intent, controller)
+        return START_STICKY
+    }
 
     override fun onDestroy() {
         scope.cancel()
+        notifications.hideRinging()
         controller.stopLink()
         super.onDestroy()
     }
 
-    /** Navigation is probably on screen. Covering it needs a permission; without it, Android shows a banner. */
-    private fun showCall() {
-        if (MainActivity.isVisible) return
-        val intent = MainActivity.callIntent(this)
-        if (Settings.canDrawOverlays(this)) startActivity(intent)
-        val open = PendingIntent.getActivity(this, 1, intent, PendingIntent.FLAG_IMMUTABLE)
-        val notification = Notification.Builder(this, CALL_CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.incoming_call))
-            .setCategory(Notification.CATEGORY_CALL)
-            .setContentIntent(open)
-            // Turns the screen on when the phone is locked.
-            .setFullScreenIntent(open, true)
-            .setAutoCancel(true)
-            .build()
-        notifications.notify(CALL_ID, notification)
-    }
-
-    private fun linkNotification(): Notification {
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
-        )
-        return Notification.Builder(this, LINK_CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.link_running))
-            .setContentIntent(open)
-            .setOngoing(true)
-            .build()
+    private fun announceRinging(state: AppState, isVisible: Boolean) {
+        val call = state.call?.takeIf { state.isRinging } ?: return notifications.hideRinging()
+        if (isVisible) {
+            seen = call.uid
+            return notifications.hideRinging()
+        }
+        // The owner turned the screen off to be left alone. Announcing the same call again would turn it back on.
+        val dismissed = seen == call.uid && !getSystemService(PowerManager::class.java).isInteractive
+        if (dismissed) notifications.hideRinging() else notifications.showRinging(state, call)
     }
 
     companion object {
-        private const val LINK_CHANNEL = "link"
-        private const val CALL_CHANNEL = "calls"
-        private const val LINK_ID = 1
-        private const val CALL_ID = 2
         val BLUETOOTH_PERMISSIONS =
             arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE)
 
