@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 21:30 CET
+Last update: 2026-12-28, 22:30 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) is due at the end of 2026-12-30.
@@ -51,7 +51,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S4 audio in the headset | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: both sides heard each other through the headset. Confirmed with a cellular call the same day. |
 | S5 decline | **pass** | 2026-12-28 | Device log: accepted 83 ms after the tap. |
 | Notification over navigation | **pass** | 2026-12-28 | Version 0.5 over Google Maps. Reported by the tester: navigation stayed on screen, caller and buttons visible and large enough, sound in the headset, and the call was on top of the list when hanging up. Device log: answer accepted in 0.13 s, hang-up in 0.04 s. |
-| S6 locked iPhone in a pocket | **pass** | 2026-12-28 | Version 0.5, the Samsung locked too. Reported by the tester: the screen woke up by itself, answering worked without unlocking, sound in the headset. Hanging up was possible only from the notification, because the call screen went away after answering. Version 0.5.1 keeps it until the call ends; to be checked on the Samsung. |
+| S6 locked iPhone in a pocket | **pass** | 2026-12-28 | Version 0.5, the Samsung locked too. Reported by the tester: the screen woke up by itself, answering worked without unlocking, sound in the headset. Hanging up was possible only from the notification, because the call screen went away after answering. Version 0.5.1 keeps it until the call ends: checked the same day, hanging up works on the locked phone and the lock screen comes back. |
 | S7 30 minutes idle, screen off | not tested | | Good sign: the same app process went from 00:24 to 11:50 on 2026-12-28 and then answered a call. |
 | S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. |
 | S9 restart of each phone | not tested | | |
