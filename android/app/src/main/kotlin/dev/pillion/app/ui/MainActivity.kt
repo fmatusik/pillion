@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dev.pillion.app.AppState
@@ -163,14 +164,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** The browser keeps the owner's login: this app may only read the rules, never approve them. */
-    private fun openChat() {
-        val server = controller.state.value.server ?: return
+    /** The rules are approved in the browser, never in this app. */
+    private fun openChat() = controller.openChat { address ->
+        // The answer takes a moment. A call, riding mode or another app that came up meanwhile matters more.
+        val state = controller.state.value
+        val inUse = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        if (!inUse || state.riding || state.call != null) return@openChat
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, server.toUri()))
+            startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
             changingRules = true
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, server, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, state.server, Toast.LENGTH_LONG).show()
         }
     }
 

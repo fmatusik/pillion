@@ -5,6 +5,8 @@ import type { Store } from './store.ts';
 
 export const SESSION_MS = 30 * 24 * 60 * 60_000;
 export const PAIRING_CODE_MS = 10 * 60_000;
+/** The phone opens the page with the code at once. */
+export const LOGIN_CODE_MS = 60_000;
 const MAX_SESSIONS = 20;
 const MAX_PHONES = 10;
 const LAST_SEEN_PRECISION_MS = 60_000;
@@ -39,6 +41,8 @@ export class Access {
   readonly #now: () => number;
   readonly #loginFailures = new FailureLimit();
   readonly #pairingFailures = new FailureLimit();
+  /** By phone. Only in memory: after a restart the owner taps the button again. */
+  readonly #loginCodes = new Map<string, { hash: string; expiresAt: number }>();
 
   constructor(store: Store, owner: OwnerToken, now: () => number) {
     this.#store = store;
@@ -46,19 +50,30 @@ export class Access {
     this.#now = now;
   }
 
-  /** A correct token works even during the limit: it cannot be guessed, and strangers must not lock the owner out. */
-  logIn(ownerToken: string): Attempt {
+  /**
+   * Takes the owner token or a login code of a paired phone. A correct one works even during the limit: it cannot be
+   * guessed, and strangers must not lock the owner out.
+   */
+  logIn(secret: string): Attempt {
     const now = this.#now();
     const ownerHash = this.#owner.hash();
-    if (!sameHash(hashSecret(ownerToken), ownerHash)) {
+    const hash = hashSecret(secret);
+    const phoneId = this.#useLoginCode(hash, now);
+    if (phoneId === undefined && !sameHash(hash, ownerHash)) {
       if (this.#loginFailures.isReached(now)) return { ok: false, reason: 'too_many_attempts' };
       this.#loginFailures.add(now);
       return { ok: false, reason: 'invalid' };
     }
     const token = newToken();
     this.#store.update((state) => {
-      const valid = state.sessions.filter((session) => session.expiresAt > now && session.ownerHash === ownerHash);
-      const session = { hash: hashSecret(token), ownerHash, expiresAt: now + SESSION_MS };
+      const valid = state.sessions.filter(
+        (session) =>
+          session.expiresAt > now &&
+          session.ownerHash === ownerHash &&
+          // A phone has one session, so using its button often does not push out the other browsers.
+          (phoneId === undefined || session.phoneId !== phoneId),
+      );
+      const session = { hash: hashSecret(token), ownerHash, expiresAt: now + SESSION_MS, ...(phoneId !== undefined && { phoneId }) };
       state.sessions = [...valid, session].slice(-MAX_SESSIONS);
     });
     return { ok: true, token };
@@ -74,6 +89,24 @@ export class Access {
     this.#store.update((state) => {
       state.sessions = state.sessions.filter((session) => session.hash !== hash);
     });
+  }
+
+  /** A code that logs in the browser of a paired phone, once. Null if the phone is not paired. */
+  createLoginCode(phoneToken: string): string | null {
+    const phone = this.#findPhone(phoneToken);
+    if (phone === undefined) return null;
+    const code = newToken();
+    this.#loginCodes.set(phone.id, { hash: hashSecret(code), expiresAt: this.#now() + LOGIN_CODE_MS });
+    return code;
+  }
+
+  /** Returns the phone that asked for the code. */
+  #useLoginCode(hash: string, now: number): string | undefined {
+    const found = findByHash([...this.#loginCodes], ([, code]) => code.hash, hash);
+    if (found === undefined) return undefined;
+    const [phoneId, { expiresAt }] = found;
+    this.#loginCodes.delete(phoneId);
+    return expiresAt > now ? phoneId : undefined;
   }
 
   /** Returns the code. Only its hash is stored, and an older code stops working. */
@@ -107,9 +140,13 @@ export class Access {
     return { ok: true, token };
   }
 
+  #findPhone(token: string) {
+    return findByHash(this.#store.state.phones, ({ tokenHash }) => tokenHash, hashSecret(token));
+  }
+
   /** Checks a phone token and remembers when the phone was last here. */
   isPhone(token: string): boolean {
-    const phone = findByHash(this.#store.state.phones, ({ tokenHash }) => tokenHash, hashSecret(token));
+    const phone = this.#findPhone(token);
     if (phone === undefined) return false;
     const now = this.#now();
     if (phone.lastSeenAt === null || now - phone.lastSeenAt >= LAST_SEEN_PRECISION_MS) {
@@ -120,10 +157,13 @@ export class Access {
     return true;
   }
 
+  /** Also ends the session that the phone opened. */
   revokePhone(id: string): boolean {
     if (!this.#store.state.phones.some((phone) => phone.id === id)) return false;
+    this.#loginCodes.delete(id);
     this.#store.update((state) => {
       state.phones = state.phones.filter((phone) => phone.id !== id);
+      state.sessions = state.sessions.filter((session) => session.phoneId !== id);
     });
     return true;
   }

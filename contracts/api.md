@@ -28,3 +28,17 @@ The QR code holds `pillion://pair?server=<url-encoded https origin>&code=<code>`
 
 The phone replaces all of its rules at once. If one rule is invalid, or the answer is not understood, it keeps the old
 rules and says so. After `401` it also keeps them, and asks to pair again.
+
+## `POST /api/login-code`
+
+Logs in the browser of the phone, so the owner can change the rules there without a computer.
+
+- Header: `Authorization: Bearer <token>`
+- `200`: `{"code": "<43 characters, base64url of 32 random bytes>"}`. It works once, for one minute. A new one replaces it.
+- `401 unauthorized`: missing, unknown or revoked token.
+
+The phone opens `<server>/login#<code>` in the browser. The part after `#` is not sent to the server; the page takes it
+from there. A phone has one such session. It lasts 30 days, and disconnecting the phone on the chat page ends it.
+
+This means that whoever can unlock a paired phone can change the rules. Rules that decline calls still need their own
+confirmation on the page.

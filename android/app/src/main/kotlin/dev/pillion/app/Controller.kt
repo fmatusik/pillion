@@ -161,13 +161,7 @@ class Controller(
             finishSync(
                 when (result) {
                     is Result.Ok -> acceptRules(result.body)
-                    is Result.Refused -> if (result.status == 401) {
-                        settings.forgetToken()
-                        mutableState.update { it.copy(paired = false) }
-                        SyncStatus.PAIR_AGAIN
-                    } else {
-                        SyncStatus.BAD_ANSWER
-                    }
+                    is Result.Refused -> if (result.status == 401) forgetToken() else SyncStatus.BAD_ANSWER
                     Result.Offline -> SyncStatus.OFFLINE
                     Result.Unexpected -> SyncStatus.BAD_ANSWER
                 },
@@ -175,10 +169,38 @@ class Controller(
         }
     }
 
+    /** Gives [open] the address of the chat, with a code that logs in the browser. */
+    fun openChat(open: (String) -> Unit) {
+        val server = settings.server ?: return
+        val token = settings.token ?: return
+        inBackground({ client.loginCode(server, token) }) { result ->
+            if (settings.token != token) return@inBackground finishSync(SyncStatus.IDLE)
+            finishSync(
+                when (result) {
+                    is Result.Refused if result.status == 401 -> forgetToken()
+                    Result.Offline -> SyncStatus.OFFLINE
+                    else -> SyncStatus.IDLE
+                },
+            )
+            when (result) {
+                is Result.Ok -> open("$server/login#${result.body}")
+                // An older agent has no codes. The browser may still be logged in with the owner's link.
+                is Result.Refused if result.status == 404 -> open(server)
+                else -> Unit
+            }
+        }
+    }
+
     fun unpair() {
         settings.unpair()
         useRules(RuleSet.EMPTY)
         mutableState.update { it.copy(server = null, paired = false, sync = SyncStatus.IDLE) }
+    }
+
+    private fun forgetToken(): SyncStatus {
+        settings.forgetToken()
+        mutableState.update { it.copy(paired = false) }
+        return SyncStatus.PAIR_AGAIN
     }
 
     private fun acceptRules(json: String): SyncStatus = try {

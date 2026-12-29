@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CODE = "K7M2QX9P"
 TOKEN = "t" * 43
+LOGIN_CODE = "c" * 43
 
 
 def rule(action: str, *names: str, match: str = "exact", riding: bool | None = True, delay: int = 3, **extra) -> dict:
@@ -52,6 +53,8 @@ class FakeAgent:
                 if self.path == "/api/pair" and json.loads(body) == {"code": CODE}:
                     agent.token_valid = True
                     self.reply(200, {"token": TOKEN})
+                elif self.path == "/api/login-code" and self.headers["Authorization"] == f"Bearer {TOKEN}":
+                    self.reply(200, {"code": LOGIN_CODE})
                 else:
                     self.reply(401, {"error": "invalid_code"})
 

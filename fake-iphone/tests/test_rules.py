@@ -168,6 +168,7 @@ async def test_the_chat_opens_only_when_not_riding_and_new_rules_arrive_on_retur
     await ui.scroll_to("ZMIEŃ REGUŁY")
     assert await ui.tap("ZMIEŃ REGUŁY")
     await ui.wait_until_covered()
+    assert ("POST", "/api/login-code", "{}") in agent.requests
     agent.publish(rule("answer", "Bartek", delay=4))
     await ui.return_to_app()
     await ui.wait_for("Bartek")

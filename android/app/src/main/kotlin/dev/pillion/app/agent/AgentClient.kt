@@ -20,17 +20,25 @@ class AgentClient {
     }
 
     fun pair(server: String, code: String): Result {
-        val result = request("$server/api/pair", token = null, body = JSONObject().put("code", code).toString())
+        val body = JSONObject().put("code", code).toString()
+        return secret("token", request("$server/api/pair", token = null, body))
+    }
+
+    /** A code that logs in the browser once. */
+    fun loginCode(server: String, token: String): Result =
+        secret("code", request("$server/api/login-code", token, body = "{}"))
+
+    fun rules(server: String, token: String): Result = request("$server/api/rules", token, body = null)
+
+    private fun secret(name: String, result: Result): Result {
         if (result !is Result.Ok) return result
-        val token = try {
-            JSONObject(result.body).getString("token")
+        val secret = try {
+            JSONObject(result.body).getString(name)
         } catch (e: JSONException) {
             return Result.Unexpected
         }
-        return if (TOKEN.matches(token)) Result.Ok(token) else Result.Unexpected
+        return if (SECRET.matches(secret)) Result.Ok(secret) else Result.Unexpected
     }
-
-    fun rules(server: String, token: String): Result = request("$server/api/rules", token, body = null)
 
     private fun request(url: String, token: String?, body: String?): Result {
         val connection = try {
@@ -78,7 +86,7 @@ class AgentClient {
     companion object {
         private const val TIMEOUT_MS = 20_000
         private const val MAX_ANSWER_BYTES = 512 * 1024
-        private val TOKEN = Regex("[A-Za-z0-9_-]{43}")
+        private val SECRET = Regex("[A-Za-z0-9_-]{43}")
 
         /** Turns what was typed into an origin such as `https://example.com`, or null if it is not one. */
         fun parseServer(typed: String): String? {

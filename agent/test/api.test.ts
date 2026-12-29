@@ -88,6 +88,7 @@ test('nothing private works without logging in', async (t) => {
   const routes: [string, string][] = [
     ['GET', '/api/state'],
     ['GET', '/api/rules'],
+    ['POST', '/api/login-code'],
     ['POST', '/api/logout'],
     ['POST', '/api/messages'],
     ['DELETE', '/api/messages'],
@@ -124,6 +125,58 @@ test('a phone token does not open the page, and a session does not open the phon
   assert.equal((await server.request('GET', '/api/rules')).status, 401);
   const asOwner = await server.request('GET', '/api/state', undefined, { Cookie: `__Host-session=${token}`, Authorization: `Bearer ${token}` });
   assert.equal(asOwner.status, 401);
+});
+
+test('a paired phone logs in its browser with a code that works once, for a minute', async (t) => {
+  const server = await start(t);
+  await server.logIn();
+  const ownerSession = server.session();
+  const phone = await server.pair();
+  const asPhone = { Cookie: '', Authorization: `Bearer ${phone}` };
+  const newCode = async () => {
+    const response = await server.request('POST', '/api/login-code', {}, asPhone);
+    assert.equal(response.status, 200);
+    return ((await response.json()) as { code: string }).code;
+  };
+
+  const code = await newCode();
+  assert.match(code, /^[\w-]{43}$/);
+  assert.notEqual(code, phone);
+  const stored = () => readFileSync(join(server.directory, 'state.json'), 'utf8');
+  assert.equal(stored().includes(code), false);
+  assert.equal(server.log.some((event) => event.includes(code)), false);
+  assert.equal((await server.logIn(code)).status, 200);
+  assert.equal((await server.request('GET', '/api/state')).status, 200);
+  assert.equal(await errorOf(await server.logIn(code), 401), 'invalid_token');
+
+  const replaced = await newCode();
+  const expired = await newCode();
+  await errorOf(await server.logIn(replaced), 401);
+  server.advance(MINUTE);
+  await errorOf(await server.logIn(expired), 401);
+
+  // The button can be used any number of times without logging out the owner's computer.
+  for (let time = 0; time < 25; time++) assert.equal((await server.logIn(await newCode())).status, 200);
+  assert.equal((await server.request('GET', '/api/state', undefined, { Cookie: ownerSession })).status, 200);
+});
+
+test('disconnecting a phone also ends its web session and its login code', async (t) => {
+  const server = await start(t);
+  await server.logIn();
+  const ownerSession = server.session();
+  const phone = await server.pair();
+  const newCode = () => server.request('POST', '/api/login-code', {}, { Cookie: '', Authorization: `Bearer ${phone}` });
+  const { code } = (await (await newCode()).json()) as { code: string };
+  assert.equal((await server.logIn(code)).status, 200);
+  const { code: unused } = (await (await newCode()).json()) as { code: string };
+
+  const asOwner = { Cookie: ownerSession };
+  const [paired] = (await server.state()).phones;
+  assert.equal((await server.request('DELETE', `/api/phones/${paired?.id}`, {}, asOwner)).status, 200);
+  assert.equal((await server.request('GET', '/api/state')).status, 401);
+  assert.equal((await server.logIn(unused)).status, 401);
+  assert.equal((await newCode()).status, 401);
+  assert.equal((await server.request('GET', '/api/state', undefined, asOwner)).status, 200);
 });
 
 test('logging in', async (t) => {

@@ -181,7 +181,9 @@ private fun Rules(state: AppState, sync: () -> Unit, changeRules: () -> Unit, op
     }
     Row(Modifier.padding(Margin), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
         // The chat needs reading and typing, so it is not offered while riding.
-        if (state.paired && !state.riding) TextAction(stringResource(R.string.change_rules), onClick = changeRules)
+        if (state.paired && !state.riding) {
+            TextAction(stringResource(R.string.change_rules), state.sync != SyncStatus.RUNNING, onClick = changeRules)
+        }
         TextAction(stringResource(R.string.setup), onClick = openSetup)
     }
 }
