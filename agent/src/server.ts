@@ -45,7 +45,8 @@ function start(): void {
   process.once('SIGINT', stop);
 
   server.listen(config.port, '0.0.0.0', () => {
-    log(`listening on port ${config.port}${config.model.kind === 'demo' ? ', scripted model, no AI' : ''}`);
+    const model = config.model.kind === 'demo' ? 'scripted model, no AI' : `models: ${config.model.models.join(', ')}`;
+    log(`listening on port ${config.port}, ${model}`);
   });
 }
 

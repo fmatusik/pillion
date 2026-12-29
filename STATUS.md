@@ -70,7 +70,7 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
 | Date | Count |
 | --- | --- |
 | 2026-12-28 | 0 |
-| 2026-12-29 | 14 sent, 3 answered. The other 11 were refused by the providers (status 429 or 404) and OpenRouter does not count them: its own counter says 3 of 50 |
+| 2026-12-29 (until 16:40) | 17 sent, 3 of them by the owner in the chat; 3 answered. The other 14 were refused by the providers (status 429 or 404) and OpenRouter does not count them: its own counter says 3 of 50 |
 
 ## Facts that differ from the brief
 
@@ -82,7 +82,8 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
   `https://openrouter.ai/api/v1`. It is found by its name, `openrouter`.
 - The three models chosen before did not work on 2026-12-29: `z-ai/glm-5.3:free` and `google/gemma-4-31b-it:free` were
   overloaded, `nvidia/nemotron-3-ultra-550b-a55b:free` answered 404. The new defaults are in `agent/README.md`.
-- `sprite-env services create --env` splits a value at commas.
+- `sprite-env services create --env` splits a value at commas. Creating a service again restarts it only if something in
+  its definition changed, so `deploy.sh` stops it first.
 - The Sprite has a spend limit of $1 a month, after which Fly.io stops it.
 - The managed OpenRouter connector bills usage to Fly.io. Use "bring your own key".
 - The $1 credit lasts 7 days; the $5 monthly allowance needs a card. Prizes are announced January 4 to 7.
