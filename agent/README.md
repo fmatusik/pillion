@@ -28,7 +28,7 @@ The conversation, including the contact names in it, is sent to OpenRouter and t
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `OPENROUTER_BASE_URL` | none, required | Everything before `/chat/completions`. It must point to a gateway that adds the key: this server has no key and sends no `Authorization` header. |
-| `OPENROUTER_MODELS` | `z-ai/glm-5.3:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `google/gemma-4-31b-it:free` | Comma-separated, tried in order. The server does not start if one does not end in `:free`. |
+| `OPENROUTER_MODELS` | `nvidia/nemotron-3.5-super-vl:free`, `recursive/flint-v1.1:free`, `nvidia/nemotron-3.5-lightning:free` | Separated by commas or spaces, tried in order. The server does not start if one does not end in `:free`. |
 | `DAILY_MODEL_LIMIT` | `45` | Model calls per UTC day. |
 | `PUBLIC_URL` | `http://localhost:<PORT>` | The origin that browsers and the phone use. Requests from another origin are refused, so it must be exact. With `https` the session cookie is `Secure`. |
 | `DATA_DIR` | `data` in the working directory | Holds `state.json` and `owner.json`, readable only by their owner. |
@@ -70,17 +70,34 @@ warm npm cache while packaging, nothing afterwards.
 
 ## On a Fly.io Sprite
 
-This is the plan. It has **not been run on a Sprite yet**.
+The agent runs on one Sprites 2 Sprite, with 1 CPU and 1 GB of memory.
 
-```sh
-sprite-env service register http --port 8080 --protocol http \
-  --env KEY=VALUE \
-  --cwd DIR -- node dist/server.js
-```
+1. Create the Sprite, cap its cost and open its address. The agent itself lets in only the owner and paired phones.
 
-Set `NODE_ENV=production`, `PUBLIC_URL` (the Sprite's public address), `DATA_DIR` (outside the unpacked folder, so that
-an update does not touch it) and `OPENROUTER_BASE_URL`. The last one is expected to look like
-`http://sprite.internal/v1/gateway/openrouter/<connection_id>/...`; the exact end still has to be checked.
+   ```sh
+   fly sprites create pillion --skip-console --max-cpus 1 --max-ram-gb 1
+   fly sprites spend-limit set pillion 1
+   fly sprites config update pillion --url-auth public
+   ```
+
+2. In the Fly.io dashboard, under **Connectors**, add a **Custom API** connector named `openrouter`: base URL
+   `https://openrouter.ai/api/v1`, your OpenRouter key as a `Bearer` token in the `Authorization` header, and the name
+   prefix `pillion` as Sprite access. The key stays with Fly.io. The Sprite never sees it.
+3. Deploy. Run this again for every update.
+
+   ```sh
+   scripts/package.sh
+   scripts/deploy.sh pillion
+   ```
+
+4. Print a login link:
+
+   ```sh
+   scripts/login-link.sh pillion
+   ```
+
+`deploy.sh` asks the Sprite for the address of the connector and of the Sprite itself, and stops if one is missing.
+`DAILY_MODEL_LIMIT` is passed on if it is set. The data is in `/home/sprite/data`, outside the unpacked folder.
 
 A Sprite stays awake while a request is open, so the answer to a message is streamed as one JSON object per line, from
 the first moment to the end.

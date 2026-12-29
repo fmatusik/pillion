@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 22:30 CET
+Last update: 2026-12-29, 16:45 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) is due at the end of 2026-12-30.
@@ -11,7 +11,7 @@ Gate 2 (a rule written in the chat handles a real call) is due at the end of 202
 | --- | --- | --- |
 | ANCS, rules and countdown (`android/core`) | Works | Unit tests on the JVM, including 34 rule cases shared with the agent |
 | Android app 0.5.1: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung: the call notification, the choice of a language and the connection work; rules were not tried | Scenarios below; device log |
-| Agent (`agent/`): chat, proposals, approval, phone API | Works **with a scripted model**. Never run with a real model or on a Sprite | 150 tests |
+| Agent (`agent/`): chat, proposals, approval, phone API | Works with a scripted model. **Runs on a Sprite** behind a public address and reaches OpenRouter through a connector. No conversation with a real model has succeeded yet | 152 tests; on the Sprite: login, wake-up in 1.5 s after it was suspended, one tool call each from three free models |
 | `fake-iphone` | Works | 5 tests of the simulator itself |
 | Whole app on the emulator | Works | 33 scenarios: 31 over the virtual radio with the app, a simulated iPhone and a fake agent; 2 with the real agent server, one of them from a sentence in the chat to an answered call |
 | CI | See the pull request | Core, lint, build, agent and simulator tests. The emulator scenarios run only locally |
@@ -37,7 +37,7 @@ The scenarios need a quiet computer: they failed with timeouts while another job
 
 ## Blocked
 
-- Sprite and connector: need the owner's Fly.io and OpenRouter accounts.
+Nothing.
 
 ## Hardware tests
 
@@ -70,6 +70,7 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
 | Date | Count |
 | --- | --- |
 | 2026-12-28 | 0 |
+| 2026-12-29 | 14 sent, 3 answered. The other 11 were refused by the providers (status 429 or 404) and OpenRouter does not count them: its own counter says 3 of 50 |
 
 ## Facts that differ from the brief
 
@@ -77,6 +78,12 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
   `http://sprite.internal/v1/gateway/<provider>/<connection_id>/<path>`. The `api.sprites.dev/v1/gateway` form is for
   Sprites 1. `sprite-env connectors find openrouter` prints the exact address.
 - A connector refuses every Sprite until its access policy allows one.
+- OpenRouter is not in this organization's list of connectors, so the connector is a **Custom API** one with the base URL
+  `https://openrouter.ai/api/v1`. It is found by its name, `openrouter`.
+- The three models chosen before did not work on 2026-12-29: `z-ai/glm-5.3:free` and `google/gemma-4-31b-it:free` were
+  overloaded, `nvidia/nemotron-3-ultra-550b-a55b:free` answered 404. The new defaults are in `agent/README.md`.
+- `sprite-env services create --env` splits a value at commas.
+- The Sprite has a spend limit of $1 a month, after which Fly.io stops it.
 - The managed OpenRouter connector bills usage to Fly.io. Use "bring your own key".
 - The $1 credit lasts 7 days; the $5 monthly allowance needs a card. Prizes are announced January 4 to 7.
 - Several developers report that ANCS accessories are missing from Bluetooth settings on iOS 18. Not a problem on

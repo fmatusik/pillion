@@ -8,7 +8,8 @@ export interface Config {
 
 export class ConfigError extends Error {}
 
-const DEFAULT_MODELS = 'z-ai/glm-5.3:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free';
+/** Free models that called a tool correctly through the connector on 29 December 2026. */
+const DEFAULT_MODELS = 'nvidia/nemotron-3.5-super-vl:free recursive/flint-v1.1:free nvidia/nemotron-3.5-lightning:free';
 
 type Environment = Record<string, string | undefined>;
 
@@ -41,8 +42,8 @@ function modelConfig(env: Environment): Config['model'] {
     return { kind: 'demo' };
   }
   const models = (env['OPENROUTER_MODELS'] || DEFAULT_MODELS)
-    .split(',')
-    .map((model) => model.trim())
+    // `sprite-env` splits the values of --env at commas, so spaces work too.
+    .split(/[\s,]+/)
     .filter((model) => model !== '');
   const paid = models.filter((model) => !/^\S+:free$/.test(model));
   if (paid.length > 0) throw new ConfigError(`OPENROUTER_MODELS: only ids ending in ":free" are allowed, not ${paid.join(', ')}`);
