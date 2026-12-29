@@ -14,10 +14,17 @@ test('defaults', () => {
   assert.equal(config.model.models.length, 3);
 });
 
+test('models are separated by commas or spaces', () => {
+  const { model } = readConfig({ ...base, OPENROUTER_MODELS: ' a/b:free, c/d:free e/f:free ' });
+  assert.ok(model.kind === 'openrouter');
+  assert.deepEqual(model.models, ['a/b:free', 'c/d:free', 'e/f:free']);
+});
+
 const refused: [string, Record<string, string>][] = [
   ['a paid model', { ...base, OPENROUTER_MODELS: 'openai/gpt-5' }],
   ['one paid model among free ones', { ...base, OPENROUTER_MODELS: 'a/b:free,openai/gpt-5' }],
   ['a model that only looks free', { ...base, OPENROUTER_MODELS: 'a/b:free:nitro' }],
+  ['a paid model after a space', { ...base, OPENROUTER_MODELS: 'a/b:free openai/gpt-5' }],
   ['no models', { ...base, OPENROUTER_MODELS: ' , ' }],
   ['no base URL', {}],
   ['credentials in the base URL', { OPENROUTER_BASE_URL: 'https://user:key@openrouter.ai/api/v1' }],

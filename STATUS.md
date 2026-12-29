@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28, 21:30 CET
+Last update: 2026-12-29, 16:45 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) is due at the end of 2026-12-30.
@@ -11,7 +11,7 @@ Gate 2 (a rule written in the chat handles a real call) is due at the end of 202
 | --- | --- | --- |
 | ANCS, rules and countdown (`android/core`) | Works | Unit tests on the JVM, including 34 rule cases shared with the agent |
 | Android app 0.5.1: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung: the call notification, the choice of a language and the connection work; rules were not tried | Scenarios below; device log |
-| Agent (`agent/`): chat, proposals, approval, phone API | Works **with a scripted model**. Never run with a real model or on a Sprite | 150 tests |
+| Agent (`agent/`): chat, proposals, approval, phone API | Works with a scripted model. **Runs on a Sprite** behind a public address and reaches OpenRouter through a connector. No conversation with a real model has succeeded yet | 152 tests; on the Sprite: login, wake-up in 1.5 s after it was suspended, one tool call each from three free models |
 | `fake-iphone` | Works | 5 tests of the simulator itself |
 | Whole app on the emulator | Works | 33 scenarios: 31 over the virtual radio with the app, a simulated iPhone and a fake agent; 2 with the real agent server, one of them from a sentence in the chat to an answered call |
 | CI | See the pull request | Core, lint, build, agent and simulator tests. The emulator scenarios run only locally |
@@ -37,7 +37,7 @@ The scenarios need a quiet computer: they failed with timeouts while another job
 
 ## Blocked
 
-- Sprite and connector: need the owner's Fly.io and OpenRouter accounts.
+Nothing.
 
 ## Hardware tests
 
@@ -51,7 +51,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S4 audio in the headset | **pass** (Instagram call) | 2026-12-28 | Reported by the tester: both sides heard each other through the headset. Confirmed with a cellular call the same day. |
 | S5 decline | **pass** | 2026-12-28 | Device log: accepted 83 ms after the tap. |
 | Notification over navigation | **pass** | 2026-12-28 | Version 0.5 over Google Maps. Reported by the tester: navigation stayed on screen, caller and buttons visible and large enough, sound in the headset, and the call was on top of the list when hanging up. Device log: answer accepted in 0.13 s, hang-up in 0.04 s. |
-| S6 locked iPhone in a pocket | **pass** | 2026-12-28 | Version 0.5, the Samsung locked too. Reported by the tester: the screen woke up by itself, answering worked without unlocking, sound in the headset. Hanging up was possible only from the notification, because the call screen went away after answering. Version 0.5.1 keeps it until the call ends; to be checked on the Samsung. |
+| S6 locked iPhone in a pocket | **pass** | 2026-12-28 | Version 0.5, the Samsung locked too. Reported by the tester: the screen woke up by itself, answering worked without unlocking, sound in the headset. Hanging up was possible only from the notification, because the call screen went away after answering. Version 0.5.1 keeps it until the call ends: checked the same day, hanging up works on the locked phone and the lock screen comes back. |
 | S7 30 minutes idle, screen off | not tested | | Good sign: the same app process went from 00:24 to 11:50 on 2026-12-28 and then answered a call. |
 | S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. |
 | S9 restart of each phone | not tested | | |
@@ -70,6 +70,7 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
 | Date | Count |
 | --- | --- |
 | 2026-12-28 | 0 |
+| 2026-12-29 | 14 sent, 3 answered. The other 11 were refused by the providers (status 429 or 404) and OpenRouter does not count them: its own counter says 3 of 50 |
 
 ## Facts that differ from the brief
 
@@ -77,6 +78,12 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
   `http://sprite.internal/v1/gateway/<provider>/<connection_id>/<path>`. The `api.sprites.dev/v1/gateway` form is for
   Sprites 1. `sprite-env connectors find openrouter` prints the exact address.
 - A connector refuses every Sprite until its access policy allows one.
+- OpenRouter is not in this organization's list of connectors, so the connector is a **Custom API** one with the base URL
+  `https://openrouter.ai/api/v1`. It is found by its name, `openrouter`.
+- The three models chosen before did not work on 2026-12-29: `z-ai/glm-5.3:free` and `google/gemma-4-31b-it:free` were
+  overloaded, `nvidia/nemotron-3-ultra-550b-a55b:free` answered 404. The new defaults are in `agent/README.md`.
+- `sprite-env services create --env` splits a value at commas.
+- The Sprite has a spend limit of $1 a month, after which Fly.io stops it.
 - The managed OpenRouter connector bills usage to Fly.io. Use "bring your own key".
 - The $1 credit lasts 7 days; the $5 monthly allowance needs a card. Prizes are announced January 4 to 7.
 - Several developers report that ANCS accessories are missing from Bluetooth settings on iOS 18. Not a problem on
