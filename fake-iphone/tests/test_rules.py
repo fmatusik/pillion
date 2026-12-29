@@ -155,3 +155,19 @@ async def test_the_agent_never_learns_about_calls(ui, iphone, agent):
     await wait_for_action(iphone, ("answer", "Ania"))
     await use_rules(ui, agent) if await ui.is_visible("SYNCHRONIZUJ") else None
     assert {request for request in agent.requests} == {("GET", "/api/rules", "")}
+
+
+async def test_the_chat_opens_only_when_not_riding_and_new_rules_arrive_on_return(ui, agent):
+    await ui.scroll_to("USTAWIENIA")
+    assert not await ui.is_visible("ZMIEŃ REGUŁY")
+    await ui.restart_app()  # back to the top of the screen
+    await ui.wait_for("JADĘ")
+    assert await ui.tap("JADĘ")
+    await ui.wait_for("NIE JADĘ")
+    await use_rules(ui, agent, rule("answer", "Ania", delay=4))
+    await ui.scroll_to("ZMIEŃ REGUŁY")
+    assert await ui.tap("ZMIEŃ REGUŁY")
+    await ui.wait_until_covered()
+    agent.publish(rule("answer", "Bartek", delay=4))
+    await ui.return_to_app()
+    await ui.wait_for("Bartek")

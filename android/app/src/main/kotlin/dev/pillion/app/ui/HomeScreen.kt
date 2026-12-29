@@ -55,7 +55,13 @@ import dev.pillion.core.rules.RuleAction
 private val Margin = 20.dp
 
 @Composable
-fun HomeScreen(state: AppState, setRiding: (Boolean) -> Unit, sync: () -> Unit, openSetup: () -> Unit) {
+fun HomeScreen(
+    state: AppState,
+    setRiding: (Boolean) -> Unit,
+    sync: () -> Unit,
+    changeRules: () -> Unit,
+    openSetup: () -> Unit,
+) {
     if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.weight(1f).fillMaxHeight().padding(start = Margin, bottom = 12.dp)) {
@@ -63,7 +69,7 @@ fun HomeScreen(state: AppState, setRiding: (Boolean) -> Unit, sync: () -> Unit, 
                 RidingPoster(state.riding, setRiding, Modifier.weight(1f))
             }
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                Rules(state, sync, openSetup)
+                Rules(state, sync, changeRules, openSetup)
             }
         }
     } else {
@@ -72,7 +78,7 @@ fun HomeScreen(state: AppState, setRiding: (Boolean) -> Unit, sync: () -> Unit, 
                 LinkLine(state.link)
                 RidingPoster(state.riding, setRiding, Modifier.height(330.dp))
             }
-            Rules(state, sync, openSetup)
+            Rules(state, sync, changeRules, openSetup)
         }
     }
 }
@@ -146,7 +152,7 @@ private fun RidingPoster(riding: Boolean, setRiding: (Boolean) -> Unit, modifier
 }
 
 @Composable
-private fun Rules(state: AppState, sync: () -> Unit, openSetup: () -> Unit) {
+private fun Rules(state: AppState, sync: () -> Unit, changeRules: () -> Unit, openSetup: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Margin).padding(top = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -173,7 +179,11 @@ private fun Rules(state: AppState, sync: () -> Unit, openSetup: () -> Unit) {
             }
         }
     }
-    TextAction(stringResource(R.string.setup), modifier = Modifier.padding(Margin), onClick = openSetup)
+    Row(Modifier.padding(Margin), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        // The chat needs reading and typing, so it is not offered while riding.
+        if (state.paired && !state.riding) TextAction(stringResource(R.string.change_rules), onClick = changeRules)
+        TextAction(stringResource(R.string.setup), onClick = openSetup)
+    }
 }
 
 /** The posters stand on an arc: the further from the first place, the more they turn away. */

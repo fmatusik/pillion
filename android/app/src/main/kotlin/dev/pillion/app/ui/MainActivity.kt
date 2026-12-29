@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,6 +14,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -51,6 +53,9 @@ class MainActivity : ComponentActivity() {
 
     /** Opened for a call from its notification: gives the screen back to navigation, or to the lock screen, afterwards. */
     private var cameForCall = false
+
+    /** The chat is open in the browser, so there may be new rules when the owner comes back. */
+    private var changingRules = false
 
     private val askPermissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { LinkService.start(this) }
@@ -109,6 +114,10 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         mutableVisible.value = true
         permissions = checkPermissions()
+        if (changingRules) {
+            changingRules = false
+            controller.sync()
+        }
     }
 
     override fun onResume() {
@@ -147,9 +156,21 @@ class MainActivity : ComponentActivity() {
                     state,
                     setRiding = controller::setRiding,
                     sync = controller::sync,
+                    changeRules = ::openChat,
                     openSetup = { inSetup = true },
                 )
             }
+        }
+    }
+
+    /** The browser keeps the owner's login: this app may only read the rules, never approve them. */
+    private fun openChat() {
+        val server = controller.state.value.server ?: return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, server.toUri()))
+            changingRules = true
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, server, Toast.LENGTH_LONG).show()
         }
     }
 

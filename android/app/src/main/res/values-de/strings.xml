@@ -40,6 +40,7 @@
     <string name="when_not_riding">außerhalb der Fahrt</string>
 
     <string name="sync">Abgleichen</string>
+    <string name="change_rules">Regeln ändern</string>
     <string name="sync_running">Gleiche ab…</string>
     <string name="sync_done">Die Regeln sind aktuell</string>
     <string name="sync_offline">Keine Verbindung zum Agenten. Die gespeicherten Regeln gelten weiter.</string>

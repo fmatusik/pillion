@@ -67,6 +67,12 @@ class PhoneUi:
     async def app_on_screen(self) -> str:
         return await self.shell("dumpsys activity activities | grep topResumedActivity")
 
+    async def wait_until_covered(self) -> None:
+        """Another app has taken over the screen, and Android has told Pillion so."""
+        async with asyncio.timeout(20):
+            while "mStopped=true" not in await self.shell(f"dumpsys activity {PACKAGE}/.ui.MainActivity"):
+                await asyncio.sleep(0.2)
+
     async def wait_for_banner(self, shown: bool, timeout: float = 10) -> None:
         """The call banner over another app. It is a separate window, which a screen dump does not contain."""
         try:

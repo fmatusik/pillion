@@ -40,6 +40,7 @@
     <string name="when_not_riding">停車中</string>
 
     <string name="sync">同期</string>
+    <string name="change_rules">ルールを変更</string>
     <string name="sync_running">同期しています…</string>
     <string name="sync_done">ルールは最新です</string>
     <string name="sync_offline">エージェントに接続できません。保存済みのルールは引き続き有効です。</string>

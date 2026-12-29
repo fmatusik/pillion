@@ -40,6 +40,7 @@
     <string name="when_not_riding">정차 중</string>
 
     <string name="sync">동기화</string>
+    <string name="change_rules">규칙 변경</string>
     <string name="sync_running">동기화하는 중…</string>
     <string name="sync_done">규칙이 최신 상태입니다</string>
     <string name="sync_offline">에이전트에 연결할 수 없습니다. 저장된 규칙은 계속 작동합니다.</string>

@@ -40,6 +40,7 @@
     <string name="when_not_riding">gdy nie jadę</string>
 
     <string name="sync">Synchronizuj</string>
+    <string name="change_rules">Zmień reguły</string>
     <string name="sync_running">Synchronizuję…</string>
     <string name="sync_done">Reguły są aktualne</string>
     <string name="sync_offline">Brak połączenia z agentem. Zapisane reguły działają dalej.</string>
