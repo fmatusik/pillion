@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-29, 22:10 CET
+Last update: 2026-12-30, 00:50 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) **passed on 2026-12-29**, a day early.
@@ -27,7 +27,8 @@ phone. Six scenarios cover this, and it works over Google Maps on the Samsung.
 
 The rules can be changed without a computer: the chat is a web page in the cloud, and the app has a button that opens it
 in the browser, already logged in: the phone asks the agent for a code that works once, for a minute. Coming back
-downloads the rules. The button is hidden in riding mode. Tested on the emulator only.
+downloads the rules. The button is hidden in riding mode. Works on the Samsung since 2026-12-30 (reported by the owner;
+the agent shows the phone's web session and a second approved rule).
 
 The app speaks ten languages, chosen in Setup: English, Polish, German, French, Spanish, Portuguese (Portugal), Italian,
 Simplified Chinese, Japanese and Korean. No native speaker has checked the eight new ones. The words "Answer", "Decline"
@@ -75,7 +76,7 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
 | Date | Count |
 | --- | --- |
 | 2026-12-28 | 0 |
-| 2026-12-29 (until 16:50) | 20 sent, 6 of them by the owner in the chat; 6 answered. The other 14 were refused by the providers (status 429 or 404) and OpenRouter does not count them: its own counter said 3 of 50 before the last 3 |
+| 2026-12-29 | 23 sent, 9 of them by the owner in the chat. Of the first 20, 6 were answered and 14 were refused by the providers (status 429 or 404) and OpenRouter does not count them: its own counter said 3 of 50 at 16:48 |
 
 ## Facts that differ from the brief
 
