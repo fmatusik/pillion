@@ -153,16 +153,25 @@ class PhoneUi:
                 await asyncio.sleep(1)
 
     async def wait_for(self, text: str, timeout: float = 15) -> None:
+        await self.wait_for_any(text, timeout=timeout)
+
+    async def wait_for_any(self, *texts: str, timeout: float = 15) -> None:
         seen: list[str] = []
         try:
             async with asyncio.timeout(timeout):
                 while True:
                     seen = await self.texts()
-                    if text in seen:
+                    if set(texts) & set(seen):
                         return
                     await asyncio.sleep(0.2)
         except TimeoutError:
-            raise AssertionError(f"{text!r} did not appear; on screen: {[t for t in seen if t]}") from None
+            raise AssertionError(f"{' or '.join(map(repr, texts))} did not appear; on screen: {[t for t in seen if t]}") from None
+
+    async def skip_browser_welcome(self) -> None:
+        """Chrome in a new emulator asks for an account and for notifications before it shows any page."""
+        await self.shell("pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")
+        await self.shell("echo 'chrome --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line")
+        await self.shell("am set-debug-app --persistent com.android.chrome; am force-stop com.android.chrome")
 
     async def forget_paired_devices(self) -> None:
         """Clears Bluetooth pairings of the emulator."""

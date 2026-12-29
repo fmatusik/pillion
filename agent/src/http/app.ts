@@ -107,6 +107,15 @@ export function createApp({ store, access, assistant, publicUrl, log }: AppOptio
       },
     },
 
+    'POST /api/login-code': {
+      access: 'phone',
+      handle: ({ request, response }) => {
+        const code = access.createLoginCode(bearerToken(request) ?? '');
+        if (code === null) throw new HttpError(401, 'unauthorized');
+        sendJson(response, 200, { code });
+      },
+    },
+
     'GET /api/state': { access: 'owner', handle: ({ response }) => sendState(response) },
     'POST /api/logout': {
       access: 'owner',

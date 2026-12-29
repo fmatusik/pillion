@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-29, 17:20 CET
+Last update: 2026-12-29, 22:10 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) **passed on 2026-12-29**, a day early.
@@ -10,10 +10,10 @@ Gate 2 (a rule written in the chat handles a real call) **passed on 2026-12-29**
 | Part | State | Checked with |
 | --- | --- | --- |
 | ANCS, rules and countdown (`android/core`) | Works | Unit tests on the JVM, including 34 rule cases shared with the agent |
-| Android app 0.6.0: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung: the call notification, the choice of a language and the connection work, and a rule answered a real call | Scenarios below; device log |
-| Agent (`agent/`): chat, proposals, approval, phone API | Works with a scripted model. **Runs on a Sprite** behind a public address and reaches OpenRouter through a connector. A real model asked for the exact contact name, then drafted the rule that passed gate 2 | 152 tests; on the Sprite: login, wake-up in 1.5 s after it was suspended, one tool call each from three free models |
+| Android app 0.7.0: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung: the call notification, the choice of a language and the connection work, and a rule answered a real call | Scenarios below; device log |
+| Agent (`agent/`): chat, proposals, approval, phone API | Works with a scripted model. **Runs on a Sprite** behind a public address and reaches OpenRouter through a connector. A real model asked for the exact contact name, then drafted the rule that passed gate 2 | 154 tests; on the Sprite: login, wake-up in 1.5 s after it was suspended, one tool call each from three free models |
 | `fake-iphone` | Works | 5 tests of the simulator itself |
-| Whole app on the emulator | Works | 34 scenarios: 32 over the virtual radio with the app, a simulated iPhone and a fake agent; 2 with the real agent server, one of them from a sentence in the chat to an answered call |
+| Whole app on the emulator | Works | 35 scenarios: 32 over the virtual radio with the app, a simulated iPhone and a fake agent; 3 with the real agent server, one of them from a sentence in the chat to an answered call |
 | CI | See the pull request | Core, lint, build, agent and simulator tests. The emulator scenarios run only locally |
 
 The scenarios cover: answer, hang up, decline, unknown number, missing name, caller hangs up first, error 0xA3, two calls,
@@ -26,7 +26,8 @@ buttons answer, decline, cancel a countdown and hang up. The full call screen op
 phone. Six scenarios cover this, and it works over Google Maps on the Samsung.
 
 The rules can be changed without a computer: the chat is a web page in the cloud, and the app has a button that opens it
-in the browser. Coming back downloads the rules. The button is hidden in riding mode. Tested on the emulator only.
+in the browser, already logged in: the phone asks the agent for a code that works once, for a minute. Coming back
+downloads the rules. The button is hidden in riding mode. Tested on the emulator only.
 
 The app speaks ten languages, chosen in Setup: English, Polish, German, French, Spanish, Portuguese (Portugal), Italian,
 Simplified Chinese, Japanese and Korean. No native speaker has checked the eight new ones. The words "Answer", "Decline"
@@ -59,7 +60,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S7 30 minutes idle, screen off | not tested | | The battery exemption is granted since 2026-12-29. Good sign: the same app process went from 00:24 to 11:50 on 2026-12-28 and then answered a call. |
 | S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. On 2026-12-29 at 15:52 it dropped again and was back after 18 s. |
 | S9 restart of each phone | not tested | | |
-| S10 auto-answer and cancel | half done | 2026-12-29 | Auto-answer passed (gate 2). Cancelling the countdown is not tested. |
+| S10 auto-answer and cancel | **pass** | 2026-12-29 | Auto-answer: gate 2, seen in the device log. Cancel: reported by the owner; the phone left the network before the log could be read. |
 | S11 no internet on the Samsung | not tested | | |
 | S12 gloves | not tested | | |
 

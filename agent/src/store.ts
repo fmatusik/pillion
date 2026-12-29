@@ -19,6 +19,8 @@ export interface Session {
   /** Hash of the owner token used to log in. A new owner token ends the session. */
   ownerHash: string;
   expiresAt: number;
+  /** The paired phone that opened this session. Disconnecting the phone ends it. */
+  phoneId?: string;
 }
 
 export interface Phone {

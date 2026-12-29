@@ -96,6 +96,10 @@ The agent runs on one Sprites 2 Sprite, with 1 CPU and 1 GB of memory.
    scripts/login-link.sh pillion
    ```
 
+The link is needed once, on the first device. After pairing, the button **Change rules** in the Android app opens the
+chat already logged in ([contracts/api.md](../contracts/api.md)). A new login link does not stop a paired phone from
+doing this. To shut out a lost phone, disconnect it on the page.
+
 `deploy.sh` asks the Sprite for the address of the connector and of the Sprite itself, and stops if one is missing.
 `DAILY_MODEL_LIMIT` is passed on if it is set. The data is in `/home/sprite/data`, outside the unpacked folder.
 
