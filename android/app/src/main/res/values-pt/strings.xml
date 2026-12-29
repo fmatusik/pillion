@@ -40,6 +40,7 @@
     <string name="when_not_riding">em pausa</string>
 
     <string name="sync">Sincronizar</string>
+    <string name="change_rules">Alterar regras</string>
     <string name="sync_running">A sincronizar…</string>
     <string name="sync_done">As regras estão atualizadas</string>
     <string name="sync_offline">Sem ligação ao agente. As regras guardadas continuam ativas.</string>

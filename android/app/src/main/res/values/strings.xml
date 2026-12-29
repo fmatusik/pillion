@@ -42,6 +42,7 @@
     <string name="when_not_riding">when not riding</string>
 
     <string name="sync">Sync</string>
+    <string name="change_rules">Change rules</string>
     <string name="sync_running">Syncing…</string>
     <string name="sync_done">Rules are up to date</string>
     <string name="sync_offline">No connection to the agent. The saved rules still work.</string>
