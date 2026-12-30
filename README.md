@@ -144,5 +144,8 @@ protocol and the rules. 34 rule cases are shared, so the agent and the phone alw
 | [contracts/](contracts) | What both must agree on: the rule schema, the phone API and the shared rule cases. |
 | [fake-iphone/](fake-iphone) | A simulated iPhone and the end-to-end tests. |
 
-Pillion is not affiliated with Apple or Samsung. iPhone is a trademark of Apple Inc. The fonts Archivo and JetBrains Mono
-are used under the [SIL Open Font License](assets/fonts).
+## License
+
+[MIT](LICENSE). The fonts Archivo and JetBrains Mono have their own, the [SIL Open Font License](assets/fonts).
+
+Pillion is not affiliated with Apple or Samsung. iPhone is a trademark of Apple Inc.
