@@ -59,10 +59,10 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S6 locked iPhone in a pocket | **pass** | 2026-12-28 | Version 0.5, the Samsung locked too. Reported by the tester: the screen woke up by itself, answering worked without unlocking, sound in the headset. Hanging up was possible only from the notification, because the call screen went away after answering. Version 0.5.1 keeps it until the call ends: checked the same day, hanging up works on the locked phone and the lock screen comes back. |
 | Gate 2: rule from the chat | **pass** | 2026-12-29 | Polish sentence, one question back, approval, download, real call. Device log: the rule decided 5.1 s after the call began (set to 5 s), the iPhone accepted the answer 0.1 s later. |
 | S7 30 minutes idle, screen off | **pass** | 2026-12-30 | Left overnight, reported by the owner. Wireless debugging was off, so the device log was not read. |
-| S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. On 2026-12-29 at 15:52 it dropped again and was back after 18 s. |
-| S9 restart of each phone | not tested | | |
+| S8 reconnect after walking away | **pass**, by switching Bluetooth off | 2026-12-30 | Bluetooth of the iPhone was switched off and on in Settings, because there was no room to walk out of range. Device log: ready 4 s after the iPhone connected again, 17 s after the link was lost, including the time it was off. The next call was handled. Earlier losses by themselves: back after 33 s and 18 s. |
+| S9 restart of each phone | iPhone: **pass**. Samsung: not tested | 2026-12-30 | iPhone: connected again without help 38 s after it went off, ready 3 s later, and the next call was declined by its rule (device log). |
 | S10 auto-answer and cancel | **pass** | 2026-12-29 | Auto-answer: gate 2, seen in the device log. Cancel: reported by the owner; the phone left the network before the log could be read. |
-| S11 no internet on the Samsung | **pass** | 2026-12-30 | Wi-Fi and mobile data off, Bluetooth on: the rule answered the call by itself. Reported by the owner. |
+| S11 no internet on the Samsung | **pass** | 2026-12-30 | Wi-Fi and mobile data off (reported by the owner), Bluetooth on: the rule answered after 5.1 s (device log). |
 | S12 gloves | not tested | | |
 
 Extra check on hardware: the app was killed and reinstalled 4 times while the iPhone was connected. It subscribed to
