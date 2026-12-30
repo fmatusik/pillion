@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-30, 00:50 CET
+Last update: 2026-12-30, 19:00 CET
 
 **Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) **passed on 2026-12-29**, a day early.
@@ -58,7 +58,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | Notification over navigation | **pass** | 2026-12-28 | Version 0.5 over Google Maps. Reported by the tester: navigation stayed on screen, caller and buttons visible and large enough, sound in the headset, and the call was on top of the list when hanging up. Device log: answer accepted in 0.13 s, hang-up in 0.04 s. |
 | S6 locked iPhone in a pocket | **pass** | 2026-12-28 | Version 0.5, the Samsung locked too. Reported by the tester: the screen woke up by itself, answering worked without unlocking, sound in the headset. Hanging up was possible only from the notification, because the call screen went away after answering. Version 0.5.1 keeps it until the call ends: checked the same day, hanging up works on the locked phone and the lock screen comes back. |
 | Gate 2: rule from the chat | **pass** | 2026-12-29 | Polish sentence, one question back, approval, download, real call. Device log: the rule decided 5.1 s after the call began (set to 5 s), the iPhone accepted the answer 0.1 s later. |
-| S7 30 minutes idle, screen off | not tested | | The battery exemption is granted since 2026-12-29. Good sign: the same app process went from 00:24 to 11:50 on 2026-12-28 and then answered a call. |
+| S7 30 minutes idle, screen off | **pass** | 2026-12-30 | Left overnight, reported by the owner. Wireless debugging was off, so the device log was not read. |
 | S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. On 2026-12-29 at 15:52 it dropped again and was back after 18 s. |
 | S9 restart of each phone | not tested | | |
 | S10 auto-answer and cancel | **pass** | 2026-12-29 | Auto-answer: gate 2, seen in the device log. Cancel: reported by the owner; the phone left the network before the log could be read. |
