@@ -6,6 +6,7 @@ import { ruleErrors } from '../rules/validation.ts';
 import { parseArguments, ToolError, type RuleArguments } from './arguments.ts';
 import { applyChanges, type ChangeSet, type Draft } from './changes.ts';
 import { callsMatching, unconfirmedNames } from './proposal.ts';
+import { withoutMarkdown } from './reply.ts';
 import type { ToolName } from './tools.ts';
 
 const MAX_RULES = 50;
@@ -64,7 +65,7 @@ export class Workbench {
         };
       }
       case 'ask_user': {
-        const question = parseArguments(name, json).question.trim();
+        const question = withoutMarkdown(parseArguments(name, json).question.trim());
         return { output: { ok: true }, summary: 'Asked a question', detail: question };
       }
     }

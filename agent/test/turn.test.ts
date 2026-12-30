@@ -152,6 +152,14 @@ test('reasoning is not shown', async () => {
   assert.deepEqual(outcome, { kind: 'answer', text: 'Cześć' });
 });
 
+test('Markdown is removed from answers and questions', async () => {
+  const written = '## Plan\n1. **Odbieraj** od „Szef”, `po 10 s`.  \n2. 3 * 4 ** 5';
+  const answer = await turn(new ScriptedModel(says(written)));
+  assert.deepEqual(answer.outcome, { kind: 'answer', text: 'Plan\n1. Odbieraj od „Szef”, po 10 s.\n2. 3 * 4 ** 5' });
+  const question = await turn(new ScriptedModel(uses(['ask_user', { question: 'Kto jest **ważny**?' }])));
+  assert.deepEqual(question.outcome, { kind: 'question', text: 'Kto jest ważny?' });
+});
+
 const wrong: [string, string, unknown, RegExp][] = [
   ['malformed JSON', 'propose_rule', '{"description": "x", ', /not valid JSON/],
   ['not an object', 'propose_rule', '[1]', /must be object/],

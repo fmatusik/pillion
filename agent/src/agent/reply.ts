@@ -20,7 +20,16 @@ export function readReply(reply: ModelReply): ReadReply {
   if (text === '' || /^\s*(```\w*\s*)?[[{]/.test(text) || /<\/?(tool|function)_?call/i.test(text)) {
     return { kind: 'unusable' };
   }
-  return { kind: 'text', text: text.slice(0, MAX_TEXT) };
+  return { kind: 'text', text: withoutMarkdown(text).slice(0, MAX_TEXT) };
+}
+
+/** The page shows plain text, but some models write Markdown anyway. */
+export function withoutMarkdown(text: string): string {
+  return text
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*(\S|\S.*?\S)\*\*/g, '$1')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/[ \t]+$/gm, '');
 }
 
 function withoutReasoning(text: string): string {

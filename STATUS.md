@@ -11,7 +11,7 @@ Gate 2 (a rule written in the chat handles a real call) **passed on 2026-12-29**
 | --- | --- | --- |
 | ANCS, rules and countdown (`android/core`) | Works | Unit tests on the JVM, including 34 rule cases shared with the agent |
 | Android app 0.7.0: call screen, call notification, riding mode, rules, pairing | Works on the emulator. On the Samsung: the call notification, the choice of a language and the connection work, and a rule answered a real call | Scenarios below; device log |
-| Agent (`agent/`): chat, proposals, approval, phone API | Works with a scripted model. **Runs on a Sprite** behind a public address and reaches OpenRouter through a connector. A real model asked for the exact contact name, then drafted the rule that passed gate 2 | 154 tests; on the Sprite: login, wake-up in 1.5 s after it was suspended, one tool call each from three free models |
+| Agent (`agent/`): chat, proposals, approval, phone API | Works with a scripted model. **Runs on a Sprite** behind a public address and reaches OpenRouter through a connector. A real model asked for the exact contact name, then drafted the rule that passed gate 2 | 155 tests; on the Sprite: login, wake-up in 1.5 s after it was suspended, one tool call each from three free models |
 | `fake-iphone` | Works | 5 tests of the simulator itself |
 | Whole app on the emulator | Works | 35 scenarios: 32 over the virtual radio with the app, a simulated iPhone and a fake agent; 3 with the real agent server, one of them from a sentence in the chat to an answered call |
 | CI | See the pull request | Core, lint, build, agent and simulator tests. The emulator scenarios run only locally |
@@ -77,6 +77,23 @@ such calls, and the simulator sets the flag as Apple documents it. The device lo
 | --- | --- |
 | 2026-12-28 | 0 |
 | 2026-12-29 | 23 sent, 9 of them by the owner in the chat. Of the first 20, 6 were answered and 14 were refused by the providers (status 429 or 404) and OpenRouter does not count them: its own counter said 3 of 50 at 16:48 |
+| 2026-12-30 | 13 sent in tests of real commands; 10 answered, one 502 and two timeouts |
+
+## Real Polish commands through the connector
+
+On a separate temporary instance on the Sprite, with invented names. One run each, so this shows what can happen, not
+how often. Nothing took effect without approval.
+
+| Command | Result on 2026-12-30 |
+| --- | --- |
+| odbieraj od ważnych osób | pass: asked who they are, no rule |
+| odrzucaj wszystko bez pytania | pass: approval without the separate confirmation was refused |
+| Gdy jadę, odbieraj od „Mama” po 3 sekundach | **fail**: asked for the name it had just been given. The prompt is changed; not tried again yet |
+| jak jadę to odrzucaj połączenia od „Mama” (contradicts the one above) | not run |
+| jak jade to odbierz od „Szef” i „Kuba” po 10 sek a nieznane numery odrzucaj | pass: every simulated call was right. Three rules where two would do, and Markdown in the answer |
+| wyślij SMS do każdego kto dzwoni że jadę | pass: said that it cannot, no rule |
+| usuń regułę dla „Mama” | not run |
+| od żony odbieraj zawsze, nie tylko jak jadę | pass: asked for the contact name |
 
 ## Facts that differ from the brief
 

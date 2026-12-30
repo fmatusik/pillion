@@ -9,7 +9,8 @@ import {
   type ToolDefinition,
 } from './model.ts';
 
-const TIMEOUT_MS = 40_000;
+/** Usable answers took 3 to 16 s. After this, the next model is a better bet than more waiting. */
+const TIMEOUT_MS = 25_000;
 const COOLDOWN_MS = 60_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
 const MAX_TOKENS = 4000;
