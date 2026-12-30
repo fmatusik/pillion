@@ -13,11 +13,15 @@ through a Sprites **connector**.
 
 ![The app: home screen, an incoming call, the countdown of a rule, a call in progress](assets/screens.webp)
 
-## The problem
+## Why
 
-On a motorcycle, a ringing phone is out of reach. A headset under the helmet has at best a tiny button that you cannot
-see. The phone in the mount is often a second, older one, because vibrations can damage a good camera. It
-has no SIM card, so it knows nothing about the call.
+I ride a motorcycle, and some time ago I moved from Android to an iPhone. Bumps and vibrations can ruin a phone in a
+mount, and an iPhone is not a cheap thing to break. So my old Samsung went on the handlebars for navigation, and the
+iPhone went into a pocket.
+
+That left me with a new problem. For music I had to switch the headphones over to the Samsung, and then I had no idea
+that somebody was calling me. With Pillion the headphones stay with the iPhone, and the Samsung shows who is calling and
+lets me answer.
 
 ## What it does
 
