@@ -88,14 +88,14 @@ const isState = compileSchema<State>(
 
 export class CorruptFile extends Error {}
 
-/** The whole state of the server, in memory and in one JSON file. */
+/** The whole state of the server, in memory and in one JSON file, or only in memory without a directory. */
 export class Store {
-  readonly #path: string;
+  readonly #path: string | null;
   #state: State;
 
-  constructor(dataDir: string) {
-    this.#path = join(dataDir, 'state.json');
-    this.#state = existsSync(this.#path) ? readState(this.#path) : emptyState();
+  constructor(dataDir: string | null) {
+    this.#path = dataDir === null ? null : join(dataDir, 'state.json');
+    this.#state = this.#path !== null && existsSync(this.#path) ? readState(this.#path) : emptyState();
   }
 
   get state(): Readonly<State> {
@@ -106,7 +106,7 @@ export class Store {
   update<T>(change: (state: State) => T): T {
     const next = structuredClone(this.#state);
     const result = change(next);
-    writeFileAtomically(this.#path, JSON.stringify(next));
+    if (this.#path !== null) writeFileAtomically(this.#path, JSON.stringify(next));
     this.#state = next;
     return result;
   }

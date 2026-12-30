@@ -35,7 +35,7 @@ mv app.new app
 
 sprite-env services create http --http-port 8080 --restart always \
   --env NODE_ENV=production --env "PUBLIC_URL=$public_url" --env "DATA_DIR=$data" \
-  --env "OPENROUTER_BASE_URL=$connector" --env "DAILY_MODEL_LIMIT=$3" \
+  --env "OPENROUTER_BASE_URL=$connector" --env "DAILY_MODEL_LIMIT=$3" --env "DEMO_MODEL_LIMIT=$4" \
   --dir "$HOME/app/pillion-agent" -- "$node" dist/server.js >/dev/null
 sprite-env services start http >/dev/null
 

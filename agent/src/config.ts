@@ -3,6 +3,8 @@ export interface Config {
   dataDir: string;
   publicUrl: URL;
   dailyModelLimit: number;
+  /** Model calls a day that all visitors of the public demo share. 0 is a demo with the script only, null no demo. */
+  demoModelLimit: number | null;
   model: { kind: 'demo' } | { kind: 'openrouter'; baseUrl: string; models: string[] };
 }
 
@@ -20,6 +22,7 @@ export function readConfig(env: Environment): Config {
     dataDir: dataDir(env),
     publicUrl: publicUrl(env, port),
     dailyModelLimit: wholeNumber(env, 'DAILY_MODEL_LIMIT', 45, 100_000),
+    demoModelLimit: env['DEMO_MODEL_LIMIT'] ? wholeNumber(env, 'DEMO_MODEL_LIMIT', 0, 100_000, 0) : null,
     model: modelConfig(env),
   };
 }
@@ -63,10 +66,10 @@ function httpUrl(name: string, value: string): URL {
   return url;
 }
 
-function wholeNumber(env: Environment, name: string, fallback: number, max: number): number {
+function wholeNumber(env: Environment, name: string, fallback: number, max: number, min = 1): number {
   const text = env[name];
   if (!text) return fallback;
   const value = Number(text);
-  if (!/^\d+$/.test(text) || value < 1 || value > max) throw new ConfigError(`${name} must be a whole number from 1 to ${max}`);
+  if (!/^\d+$/.test(text) || value < min || value > max) throw new ConfigError(`${name} must be a whole number from ${min} to ${max}`);
   return value;
 }

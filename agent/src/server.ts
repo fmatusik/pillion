@@ -1,7 +1,10 @@
 import { createServer } from 'node:http';
+import { join } from 'node:path';
 import { Access } from './access.ts';
 import { Assistant } from './assistant.ts';
 import { ConfigError, readConfig } from './config.ts';
+import { DailyCalls } from './daily-calls.ts';
+import { Demo } from './demo.ts';
 import { createApp } from './http/app.ts';
 import { DemoModel } from './model/demo.ts';
 import { OpenRouter } from './model/openrouter.ts';
@@ -22,17 +25,21 @@ function start(): void {
     log('created an owner token; run "node dist/owner-link.js" to get a login link');
   }
 
-  const model =
-    config.model.kind === 'demo' ? new DemoModel() : new OpenRouter({ ...config.model, log });
-  const assistant = new Assistant(store, model, {
-    dailyModelLimit: config.dailyModelLimit,
-    demo: config.model.kind === 'demo',
-    origin: config.publicUrl.origin,
-    now: Date.now,
-    log,
-  });
+  const scripted = config.model.kind === 'demo';
+  const model = config.model.kind === 'demo' ? new DemoModel() : new OpenRouter({ ...config.model, log });
+  const shared = { origin: config.publicUrl.origin, now: Date.now, log };
+  const calls = new DailyCalls(store, config.dailyModelLimit, Date.now);
+  const assistant = new Assistant(store, () => ({ model, scripted, calls }), shared);
   const access = new Access(store, owner, Date.now);
-  const server = createServer(createApp({ store, access, assistant, publicUrl: config.publicUrl, log }));
+  const demo = config.demoModelLimit === null ? null : createDemo(config.demoModelLimit);
+  const server = createServer(createApp({ store, access, assistant, demo, publicUrl: config.publicUrl, log }));
+
+  function createDemo(limit: number): Demo {
+    if (scripted || limit === 0) return new Demo({ ...shared, ai: null });
+    // Holds only the count. The visitors' rules and conversations are never written to disk.
+    const counter = new Store(join(config.dataDir, 'demo'));
+    return new Demo({ ...shared, ai: { model, calls: new DailyCalls(counter, limit, Date.now) } });
+  }
 
   const stop = (): void => {
     log('stopping');
@@ -46,7 +53,8 @@ function start(): void {
 
   server.listen(config.port, '0.0.0.0', () => {
     const model = config.model.kind === 'demo' ? 'scripted model, no AI' : `models: ${config.model.models.join(', ')}`;
-    log(`listening on port ${config.port}, ${model}`);
+    const demo = config.demoModelLimit === null ? '' : `, public demo with ${config.demoModelLimit} model calls a day`;
+    log(`listening on port ${config.port}, ${model}${demo}`);
   });
 }
 

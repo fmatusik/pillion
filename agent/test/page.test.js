@@ -65,10 +65,12 @@ test('rules in plain words', () => {
 
 test('the page never parses text as HTML and has no inline code', () => {
   const read = (name) => readFileSync(new URL(`../src/public/${name}`, import.meta.url), 'utf8');
-  for (const name of ['app.js', 'view.js', 'dom.js', 'login.js']) {
+  for (const name of ['app.js', 'conversation.js', 'demo.js', 'view.js', 'dom.js', 'login.js']) {
     assert.doesNotMatch(read(name), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/, name);
   }
   for (const name of ['index.html', 'login.html']) {
     assert.doesNotMatch(read(name), /<script(?![^>]*src=)|\son\w+=|style=|https?:/, name);
   }
+  // The demo links to the code and loads nothing from elsewhere.
+  assert.doesNotMatch(read('demo.html'), /<script(?![^>]*src=)|\son\w+=|style=|(?<!<a href=")https?:/);
 });

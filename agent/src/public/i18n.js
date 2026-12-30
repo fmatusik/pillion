@@ -110,6 +110,7 @@ const pl = {
     decline_confirmation_required: 'Najpierw zaznacz zgodę na odrzucanie połączeń.',
     message_too_long: 'Wiadomość może mieć najwyżej 1000 znaków.',
     too_many_phones: 'Połączono już 10 telefonów. Odłącz któryś.',
+    demo_limit: 'To już limit wiadomości w wersji próbnej. Kliknij „Od nowa”.',
     connection: 'Brak połączenia z serwerem. Jeśli wiadomość dotarła, odpowiedź pojawi się po odświeżeniu strony.',
     other: 'Nie udało się. Odśwież stronę i spróbuj ponownie.',
   },
@@ -119,6 +120,46 @@ const pl = {
   loginHelp: 'Otwórz link do logowania utworzony na serwerze poleceniem:',
   loginInvalid: 'Ten link już nie działa. Utwórz nowy na serwerze poleceniem:',
   loginLimited: 'Za dużo nieudanych prób. Spróbuj za 10 minut.',
+
+  /** The public demo. `page` and `notices` replace the texts of the same name above. */
+  visitor: {
+    page: {
+      documentTitle: 'Pillion: wypróbuj',
+      settings: 'Reguły i próba',
+      demo: 'Teraz odpowiada stały skrypt, nie AI. Rozumie prośby podobne do przykładów.',
+      callsLeft: (left) => `Zapytania do AI: zostało Ci ${left}`,
+      messagePlaceholder: 'Np. gdy jadę, odbieraj od „Anna” po 5 s',
+      examples: ['Gdy jadę, odbieraj od „Anna” po 5 s', 'Odrzucaj nieznane numery, gdy jadę', 'Odbieraj od ważnych osób'],
+    },
+    notices: {
+      approved: 'Zatwierdzono. Wykonaj teraz próbne połączenie obok reguł.',
+      daily_limit: 'Zapytania do AI się skończyły. Na następną wiadomość odpowie stały skrypt.',
+      model_unavailable: 'Żaden darmowy model teraz nie odpowiada. Wyślij wiadomość jeszcze raz: odpowie stały skrypt.',
+    },
+    about:
+      'Pillion odbiera iPhone’a z telefonu na kierownicy, a ten agent układa reguły połączeń. Rozmowę widzisz tylko Ty; znika po dwóch godzinach bez użycia. Tekst trafia do darmowego modelu AI, więc podawaj zmyślone imiona.',
+    startOver: 'Od nowa',
+    startOverQuestion: 'Usunąć reguły i rozmowę i zacząć od nowa?',
+    callTitle: 'Próbne połączenie',
+    callerLabel: 'Kto dzwoni (puste: nieznany numer)',
+    riding: 'Jadę',
+    ring: 'Zadzwoń',
+    incoming: 'Połączenie',
+    incomingNoRule: 'Połączenie, brak reguły',
+    answeringIn: (seconds) => `Odbiorę za ${seconds}`,
+    decliningIn: (seconds) => `Odrzucę za ${seconds}`,
+    inCall: 'Rozmowa',
+    answeredByRule: 'Rozmowa, odebrała reguła',
+    declinedByRule: 'Odrzucone przez regułę',
+    declined: 'Odrzucone',
+    ended: 'Zakończone',
+    answer: 'Odbierz',
+    decline: 'Odrzuć',
+    cancel: 'Anuluj',
+    hangUp: 'Rozłącz',
+    film: 'Film o aplikacji, 48 s',
+    code: 'Kod na GitHubie',
+  },
 };
 
 const en = {
@@ -231,6 +272,7 @@ const en = {
     decline_confirmation_required: 'First tick the box that allows declining calls.',
     message_too_long: 'A message can have at most 1000 characters.',
     too_many_phones: '10 phones are already connected. Disconnect one.',
+    demo_limit: 'That is the message limit of the demo. Click “Start over”.',
     connection: 'No connection to the server. If the message got through, reload the page to see the answer.',
     other: 'That did not work. Reload the page and try again.',
   },
@@ -240,6 +282,46 @@ const en = {
   loginHelp: 'Open the login link created on the server with:',
   loginInvalid: 'This link no longer works. Create a new one on the server with:',
   loginLimited: 'Too many failed attempts. Try again in 10 minutes.',
+
+  /** The public demo. `page` and `notices` replace the texts of the same name above. */
+  visitor: {
+    page: {
+      documentTitle: 'Pillion: try it',
+      settings: 'Rules and test call',
+      demo: 'A fixed script answers now, not AI. It understands requests like the examples.',
+      callsLeft: (left) => `AI calls left for you: ${left}`,
+      messagePlaceholder: 'E.g. when I ride, answer Anna after 5 seconds',
+      examples: ['When I ride, answer Anna after 5 seconds', 'Decline unknown numbers when I ride', 'Answer important people'],
+    },
+    notices: {
+      approved: 'Approved. Now make a test call, next to the rules.',
+      daily_limit: 'The AI calls are used up. A fixed script answers your next message.',
+      model_unavailable: 'No free model answers right now. Send the message again: a fixed script answers it.',
+    },
+    about:
+      'Pillion answers an iPhone from a phone on the handlebars, and this agent writes its call rules. Only you see your conversation; it vanishes after two idle hours. The text goes to a free AI model, so use invented names.',
+    startOver: 'Start over',
+    startOverQuestion: 'Delete the rules and the conversation and start over?',
+    callTitle: 'Test call',
+    callerLabel: 'Who calls (empty: unknown number)',
+    riding: 'I am riding',
+    ring: 'Call',
+    incoming: 'Incoming call',
+    incomingNoRule: 'Incoming call, no rule',
+    answeringIn: (seconds) => `Answering in ${seconds}`,
+    decliningIn: (seconds) => `Declining in ${seconds}`,
+    inCall: 'In call',
+    answeredByRule: 'In call, answered by a rule',
+    declinedByRule: 'Declined by a rule',
+    declined: 'Declined',
+    ended: 'Ended',
+    answer: 'Answer',
+    decline: 'Decline',
+    cancel: 'Cancel',
+    hangUp: 'Hang up',
+    film: 'Film about the app, 48 s',
+    code: 'Code on GitHub',
+  },
 };
 
 export const dictionaries = { pl, en };

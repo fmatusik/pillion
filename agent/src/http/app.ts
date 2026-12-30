@@ -1,15 +1,18 @@
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http';
 import { SESSION_MS, type Access, type Attempt } from '../access.ts';
 import { describeFailure, Refused, type Assistant, type Refusal } from '../assistant.ts';
+import type { Demo } from '../demo.ts';
+import { simulate } from '../rules/engine.ts';
 import type { Store } from '../store.ts';
 import { loadAssets } from './assets.ts';
 import { bearerToken, cookie, HttpError, readJsonObject, requireJsonType, requireSameOrigin } from './request.ts';
 
 const MAX_MESSAGE_CHARACTERS = 1000;
+const MAX_NAME_CHARACTERS = 100;
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy':
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; " +
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; " +
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -28,6 +31,8 @@ export interface AppOptions {
   store: Store;
   access: Access;
   assistant: Assistant;
+  /** The public demo page, if there is one. */
+  demo?: Demo | null;
   publicUrl: URL;
   log: (event: string) => void;
 }
@@ -40,28 +45,38 @@ interface Exchange {
 }
 
 interface Route {
-  /** `owner` needs a web session, `phone` a phone token. */
-  access: 'public' | 'owner' | 'phone';
+  /** `owner` needs a web session, `phone` a phone token, `visitor` a sandbox of the public demo. */
+  access: 'public' | 'owner' | 'phone' | 'visitor';
   handle: (exchange: Exchange) => void | Promise<void>;
 }
 
-export function createApp({ store, access, assistant, publicUrl, log }: AppOptions): RequestListener {
+export function createApp({ store, access, assistant, demo = null, publicUrl, log }: AppOptions): RequestListener {
   const assets = loadAssets();
   const secure = publicUrl.protocol === 'https:';
   const sessionCookie = secure ? '__Host-session' : 'session';
+  const demoCookie = secure ? '__Host-demo' : 'demo';
   const cookieAttributes = `Path=/; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`;
 
-  const sendAsset = (response: ServerResponse, name: string): void => {
+  const sendAsset = (request: IncomingMessage, response: ServerResponse, name: string): void => {
     const asset = assets.get(name);
     if (asset === undefined) throw new HttpError(404, 'not_found');
-    response.writeHead(200, {
-      'Content-Type': asset.type,
-      'Content-Length': asset.body.length,
-      ...(asset.type === 'font/woff2' && { 'Cache-Control': 'public, max-age=31536000, immutable' }),
-    });
-    response.end(asset.body);
+    const { type, body } = asset;
+    const headers = {
+      'Content-Type': type,
+      ...(type === 'font/woff2' && { 'Cache-Control': 'public, max-age=31536000, immutable' }),
+      ...(type === 'video/mp4' && { 'Cache-Control': 'public, max-age=86400', 'Accept-Ranges': 'bytes' }),
+    };
+    // Safari plays a video only from a server that answers with parts.
+    const range = type === 'video/mp4' ? readRange(request, body.length) : null;
+    if (range === null) {
+      response.writeHead(200, { ...headers, 'Content-Length': body.length }).end(body);
+      return;
+    }
+    const part = body.subarray(range.start, range.end + 1);
+    response
+      .writeHead(206, { ...headers, 'Content-Length': part.length, 'Content-Range': `bytes ${range.start}-${range.end}/${body.length}` })
+      .end(part);
   };
-  const sendState = (response: ServerResponse): void => sendJson(response, 200, assistant.publicState());
   const isOwner = (request: IncomingMessage): boolean => {
     const token = cookie(request, sessionCookie);
     return token !== null && access.hasSession(token);
@@ -69,12 +84,12 @@ export function createApp({ store, access, assistant, publicUrl, log }: AppOptio
 
   const routes: Record<string, Route> = {
     'GET /healthz': { access: 'public', handle: ({ response }) => sendJson(response, 200, { ok: true }) },
-    'GET /login': { access: 'public', handle: ({ response }) => sendAsset(response, 'login.html') },
-    'GET /assets/:id': { access: 'public', handle: ({ response, id }) => sendAsset(response, id) },
+    'GET /login': { access: 'public', handle: ({ request, response }) => sendAsset(request, response, 'login.html') },
+    'GET /assets/:id': { access: 'public', handle: ({ request, response, id }) => sendAsset(request, response, id) },
     'GET /': {
       access: 'public',
       handle: ({ request, response }) => {
-        if (isOwner(request)) sendAsset(response, 'index.html');
+        if (isOwner(request)) sendAsset(request, response, 'index.html');
         else response.writeHead(303, { Location: '/login' }).end();
       },
     },
@@ -116,59 +131,12 @@ export function createApp({ store, access, assistant, publicUrl, log }: AppOptio
       },
     },
 
-    'GET /api/state': { access: 'owner', handle: ({ response }) => sendState(response) },
     'POST /api/logout': {
       access: 'owner',
       handle: ({ request, response }) => {
         access.logOut(cookie(request, sessionCookie) ?? '');
         response.setHeader('Set-Cookie', `${sessionCookie}=; ${cookieAttributes}; Max-Age=0`);
         sendJson(response, 200, { ok: true });
-      },
-    },
-    'POST /api/messages': {
-      access: 'owner',
-      handle: async ({ request, response }) => {
-        const text = readMessage(await readJsonObject(request));
-        await streamTurn(response, text);
-      },
-    },
-    'DELETE /api/messages': {
-      access: 'owner',
-      handle: ({ response }) => {
-        assistant.clearConversation();
-        sendState(response);
-      },
-    },
-    'POST /api/proposal/approve': {
-      access: 'owner',
-      handle: async ({ request, response }) => {
-        const { proposalId, confirmDecline } = await readJsonObject(request);
-        assistant.approve(String(proposalId), confirmDecline === true);
-        sendState(response);
-      },
-    },
-    'POST /api/proposal/reject': {
-      access: 'owner',
-      handle: async ({ request, response }) => {
-        const { proposalId } = await readJsonObject(request);
-        assistant.reject(String(proposalId));
-        sendState(response);
-      },
-    },
-    'PATCH /api/rules/:id': {
-      access: 'owner',
-      handle: async ({ request, response, id }) => {
-        const { enabled } = await readJsonObject(request);
-        if (typeof enabled !== 'boolean') throw new HttpError(400, 'invalid_request');
-        assistant.setRuleEnabled(id, enabled);
-        sendState(response);
-      },
-    },
-    'DELETE /api/rules/:id': {
-      access: 'owner',
-      handle: ({ response, id }) => {
-        assistant.deleteRule(id);
-        sendState(response);
       },
     },
     'POST /api/pairing-code': {
@@ -183,13 +151,90 @@ export function createApp({ store, access, assistant, publicUrl, log }: AppOptio
       access: 'owner',
       handle: ({ response, id }) => {
         if (!access.revokePhone(id)) throw new HttpError(404, 'not_found');
-        sendState(response);
+        sendJson(response, 200, assistant.publicState());
       },
     },
+
+    ...conversationRoutes('/api', 'owner', () => assistant),
+    ...(demo === null ? {} : demoRoutes(demo)),
   };
 
+  /** The page works the same for the owner and for a visitor of the demo; only the assistant behind it differs. */
+  function conversationRoutes(
+    base: string,
+    access: 'owner' | 'visitor',
+    assistantOf: (request: IncomingMessage) => Assistant,
+  ): Record<string, Route> {
+    const route = (handle: (assistant: Assistant, exchange: Exchange) => void | Promise<void>): Route => ({
+      access,
+      handle: async (exchange) => {
+        const assistant = assistantOf(exchange.request);
+        await handle(assistant, exchange);
+        if (!exchange.response.headersSent) sendJson(exchange.response, 200, assistant.publicState());
+      },
+    });
+    return {
+      [`GET ${base}/state`]: route(() => {}),
+      [`POST ${base}/messages`]: route(async (assistant, { request, response }) => {
+        const text = readMessage(await readJsonObject(request));
+        if (access === 'visitor' && !demo!.countMessage(visitorOf(request))) throw new HttpError(429, 'demo_limit');
+        await streamTurn(assistant, response, text);
+      }),
+      [`DELETE ${base}/messages`]: route((assistant) => assistant.clearConversation()),
+      [`POST ${base}/proposal/approve`]: route(async (assistant, { request }) => {
+        const { proposalId, confirmDecline } = await readJsonObject(request);
+        assistant.approve(String(proposalId), confirmDecline === true);
+      }),
+      [`POST ${base}/proposal/reject`]: route(async (assistant, { request }) => {
+        const { proposalId } = await readJsonObject(request);
+        assistant.reject(String(proposalId));
+      }),
+      [`PATCH ${base}/rules/:id`]: route(async (assistant, { request, id }) => {
+        const { enabled } = await readJsonObject(request);
+        if (typeof enabled !== 'boolean') throw new HttpError(400, 'invalid_request');
+        assistant.setRuleEnabled(id, enabled);
+      }),
+      [`DELETE ${base}/rules/:id`]: route((assistant, { id }) => assistant.deleteRule(id)),
+    };
+  }
+
+  function demoRoutes(demo: Demo): Record<string, Route> {
+    return {
+      'GET /demo': { access: 'public', handle: ({ request, response }) => sendAsset(request, response, 'demo.html') },
+      /** Ends the visitor's sandbox, if there is one, and opens a new one. */
+      'POST /demo/api/start': {
+        access: 'public',
+        handle: ({ request, response }) => {
+          requireSameOrigin(request, publicUrl.origin);
+          requireJsonType(request);
+          demo.close(cookie(request, demoCookie) ?? '');
+          response.setHeader('Set-Cookie', `${demoCookie}=${demo.open()}; ${cookieAttributes}`);
+          sendJson(response, 200, { ok: true });
+        },
+      },
+      /** What the phone would do with this call. Uses no model. */
+      'POST /demo/api/call': {
+        access: 'visitor',
+        handle: async ({ request, response }) => {
+          const { callerName, riding } = await readJsonObject(request);
+          if (typeof callerName !== 'string' || callerName.length > MAX_NAME_CHARACTERS || typeof riding !== 'boolean') {
+            throw new HttpError(400, 'invalid_request');
+          }
+          sendJson(response, 200, simulate(visitorOf(request).store.state.rules, { callerName, riding }));
+        },
+      },
+      ...conversationRoutes('/demo/api', 'visitor', (request) => visitorOf(request).assistant),
+    };
+  }
+
+  function visitorOf(request: IncomingMessage) {
+    const visitor = demo?.find(cookie(request, demoCookie) ?? '') ?? null;
+    if (visitor === null) throw new HttpError(401, 'unauthorized');
+    return visitor;
+  }
+
   /** One JSON object per line: progress first, the new state last. */
-  async function streamTurn(response: ServerResponse, text: string): Promise<void> {
+  async function streamTurn(assistant: Assistant, response: ServerResponse, text: string): Promise<void> {
     const emit = (event: object): void => {
       if (!response.destroyed) response.write(`${JSON.stringify(event)}\n`);
     };
@@ -212,8 +257,9 @@ export function createApp({ store, access, assistant, publicUrl, log }: AppOptio
       const token = bearerToken(request);
       if (token === null || !access.isPhone(token)) throw new HttpError(401, 'unauthorized');
     }
-    if (route.access === 'owner') {
-      if (!isOwner(request)) throw new HttpError(401, 'unauthorized');
+    if (route.access === 'owner' || route.access === 'visitor') {
+      if (route.access === 'visitor') visitorOf(request);
+      else if (!isOwner(request)) throw new HttpError(401, 'unauthorized');
       if (request.method !== 'GET') {
         requireSameOrigin(request, publicUrl.origin);
         requireJsonType(request);
@@ -253,6 +299,15 @@ function matchRoute(request: IncomingMessage, routes: Record<string, Route>): { 
   const withId = `${request.method} ${path.slice(0, slash)}/:id`;
   if (Object.hasOwn(routes, withId)) return { name: withId, id: path.slice(slash + 1) };
   return { name: 'unknown route', id: '' };
+}
+
+/** One range with a start, which is all that browsers ask for. Anything else gets the whole file. */
+function readRange(request: IncomingMessage, size: number): { start: number; end: number } | null {
+  const match = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
+  if (match === null) return null;
+  const start = Number(match[1]);
+  const end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  return start <= end ? { start, end } : null;
 }
 
 function toHttpError(error: unknown): { status: number; code: string } {

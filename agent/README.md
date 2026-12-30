@@ -30,6 +30,7 @@ The conversation, including the contact names in it, is sent to OpenRouter and t
 | `OPENROUTER_BASE_URL` | none, required | Everything before `/chat/completions`. It must point to a gateway that adds the key: this server has no key and sends no `Authorization` header. |
 | `OPENROUTER_MODELS` | `nvidia/nemotron-3.5-super-vl:free`, `recursive/flint-v1.1:free`, `nvidia/nemotron-3.5-lightning:free` | Separated by commas or spaces, tried in order. The server does not start if one does not end in `:free`. |
 | `DAILY_MODEL_LIMIT` | `45` | Model calls per UTC day. |
+| `DEMO_MODEL_LIMIT` | off | Turns on the public demo at `/demo`. The number is how many model calls per UTC day all visitors share, apart from `DAILY_MODEL_LIMIT`; `0` is a demo with the fixed script only. |
 | `PUBLIC_URL` | `http://localhost:<PORT>` | The origin that browsers and the phone use. Requests from another origin are refused, so it must be exact. With `https` the session cookie is `Secure`. |
 | `DATA_DIR` | `data` in the working directory | Holds `state.json` and `owner.json`, readable only by their owner. |
 | `PORT` | `8080` | |
@@ -57,6 +58,16 @@ running server notices the change at once.
 
 The scripted model understands only a few words: `odbieraj`/`odrzucaj`, `gdy jadę`, `żona`, `ważni`, `nieznane`,
 `wszystkie`, `resztę`, the same in English, and names in quotes.
+
+## Public demo
+
+`/demo` is the same page for anyone, without a login. Every visitor gets their own rules and conversation, which exist
+only in memory and are removed after two hours without use. A test call shows what the phone would do with it. The demo
+has no way to the owner's rules, conversation, sessions or phones ([demo.ts](src/demo.ts)).
+
+A visitor gets a real model while at least 6 of the shared calls are left, and at most 18 calls. After that, and for ten
+minutes after no model answered, the fixed script answers and the page says so. There are at most 200 visitors at a time
+and 60 messages for each.
 
 ## Package it
 
@@ -101,7 +112,7 @@ chat already logged in ([contracts/api.md](../contracts/api.md)). A new login li
 doing this. To shut out a lost phone, disconnect it on the page.
 
 `deploy.sh` asks the Sprite for the address of the connector and of the Sprite itself, and stops if one is missing.
-`DAILY_MODEL_LIMIT` is passed on if it is set. The data is in `/home/sprite/data`, outside the unpacked folder.
+`DAILY_MODEL_LIMIT` and `DEMO_MODEL_LIMIT` are passed on if they are set. The data is in `/home/sprite/data`, outside the unpacked folder.
 
 A Sprite stays awake while a request is open, so the answer to a message is streamed as one JSON object per line, from
 the first moment to the end.

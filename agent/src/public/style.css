@@ -182,8 +182,14 @@ button,
 /* Controls */
 
 button,
-textarea {
+textarea,
+input[type='text'] {
   color: inherit;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
 }
 
 button {
@@ -246,7 +252,8 @@ button.quiet:disabled {
   outline: none;
 }
 
-textarea:focus-visible {
+textarea:focus-visible,
+input[type='text']:focus-visible {
   outline-offset: -2px;
 }
 
@@ -293,8 +300,11 @@ h1 {
   text-transform: uppercase;
 }
 
+.top h1 {
+  margin-right: auto;
+}
+
 .top #calls {
-  margin-left: auto;
   text-align: right;
 }
 
@@ -771,6 +781,118 @@ th {
   font-family: var(--mono);
 }
 
+/* Public demo: a test call on the screens of the phone */
+
+.about {
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+#call {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+#caller-label,
+#caller {
+  grid-column: 1 / -1;
+}
+
+#caller-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+#caller {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--paper);
+  font: inherit;
+}
+
+.phone {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.5rem 0.5rem 0.5rem;
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.phone.talking {
+  background: #0e0f13;
+  color: #ececf1;
+}
+
+.phone p {
+  padding-inline: 0.75rem;
+}
+
+.phone .label {
+  font: 500 0.875rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.phone .caller {
+  margin-bottom: 1rem;
+  font: 700 2.5rem/1.05 var(--text);
+  overflow-wrap: anywhere;
+}
+
+.phone .field {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 9rem;
+  color: var(--field-ink);
+  font: 900 1.375rem/1 var(--poster);
+  letter-spacing: 0;
+}
+
+.phone .field:hover {
+  text-decoration: none;
+}
+
+.field.answer {
+  background: var(--lime);
+}
+
+.field.decline {
+  background: var(--red);
+}
+
+.field.cancel {
+  min-height: 18.5rem;
+  background: var(--violet);
+}
+
+.field svg {
+  width: 3rem;
+}
+
+.field b {
+  width: 4rem;
+  height: 4rem;
+  display: grid;
+  place-content: center;
+  border: 4px solid;
+  border-radius: 50%;
+  font-size: 1.5rem;
+}
+
+video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+}
+
 @media (max-width: 52rem) {
   .top {
     padding-inline: 1rem;
@@ -780,6 +902,7 @@ th {
     display: none;
   }
 
+  .about,
   .banner {
     padding-inline: 1rem;
   }

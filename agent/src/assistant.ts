@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { applyChanges, noChanges, withoutMissingRules } from './agent/changes.ts';
 import { rebuildProposal, type Proposal } from './agent/proposal.ts';
 import { runTurn, type Step } from './agent/turn.ts';
+import type { ModelCalls } from './daily-calls.ts';
 import { ownerTextOf, toHistory } from './history.ts';
 import { CallBudget, type Model } from './model/model.ts';
 import type { Rule } from './rules/rule.ts';
@@ -43,10 +44,15 @@ export interface PublicState {
   modelCalls: { used: number; limit: number };
 }
 
-export interface AssistantOptions {
-  dailyModelLimit: number;
+/** What answers a message. */
+export interface Engine {
+  model: Model;
   /** The model is a fixed script. */
-  demo: boolean;
+  scripted: boolean;
+  calls: ModelCalls;
+}
+
+export interface AssistantOptions {
   origin: string;
   now: () => number;
   log: (event: string) => void;
@@ -55,29 +61,30 @@ export interface AssistantOptions {
 /** The conversation, the proposal and the approved rules. */
 export class Assistant {
   readonly #store: Store;
-  readonly #model: Model;
+  readonly #engine: () => Engine;
   readonly #options: AssistantOptions;
   #busy = false;
 
-  constructor(store: Store, model: Model, options: AssistantOptions) {
+  /** `engine` is asked once per message. */
+  constructor(store: Store, engine: () => Engine, options: AssistantOptions) {
     this.#store = store;
-    this.#model = model;
+    this.#engine = engine;
     this.#options = options;
   }
 
   publicState(): PublicState {
-    const { revision, messages, rules, proposal, phones, usage } = this.#store.state;
-    const { demo, origin, dailyModelLimit } = this.#options;
+    const { revision, messages, rules, proposal, phones } = this.#store.state;
+    const { scripted, calls } = this.#engine();
     return {
       busy: this.#busy,
-      demo,
-      origin,
+      demo: scripted,
+      origin: this.#options.origin,
       revision,
       messages,
       rules,
       proposal,
       phones: phones.map(({ id, pairedAt, lastSeenAt }) => ({ id, pairedAt, lastSeenAt })),
-      modelCalls: { used: usage.day === this.#today() ? usage.calls : 0, limit: dailyModelLimit },
+      modelCalls: { used: calls.used, limit: calls.limit },
     };
   }
 
@@ -100,11 +107,12 @@ export class Assistant {
       addMessage(state, { ...this.#stamp(), from: 'owner', text });
     });
     const before = this.#store.state;
+    const { model, calls } = this.#engine();
     try {
       const { outcome, steps, changes, proposal } = await runTurn({
         ...listener,
-        model: this.#model,
-        budget: new CallBudget(() => this.#takeDailyCall()),
+        model,
+        budget: new CallBudget(() => calls.take()),
         approved: before.rules,
         changes: before.changes,
         history: toHistory(before.messages),
@@ -199,21 +207,6 @@ export class Assistant {
 
   #refuseWhileBusy(): void {
     if (this.#busy) throw new Refused('busy');
-  }
-
-  #takeDailyCall(): boolean {
-    const day = this.#today();
-    const { usage } = this.#store.state;
-    const calls = usage.day === day ? usage.calls : 0;
-    if (calls >= this.#options.dailyModelLimit) return false;
-    this.#store.update((state) => {
-      state.usage = { day, calls: calls + 1 };
-    });
-    return true;
-  }
-
-  #today(): string {
-    return new Date(this.#options.now()).toISOString().slice(0, 10);
   }
 
   #stamp(): { id: string; at: number } {

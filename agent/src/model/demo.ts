@@ -50,9 +50,15 @@ export class DemoModel implements Model {
 
 function script(step: number, request: string, answer: string | null, text: (typeof TEXT)[Language]): ModelReply {
   const names = [...(answer ?? request).matchAll(/["„”“]([^"„”“]+)["”“]/g)].map((match) => match[1] ?? '');
+  // In English a name keeps its form, so a capital letter inside the sentence is enough.
+  if (names.length === 0 && answer === null && text === TEXT.en) {
+    names.push(...[...request.matchAll(/(?<=[a-z,] )[A-Z][a-z]+/g)].map(([name]) => name));
+  }
   if (names.length === 0 && answer !== null) names.push(...answer.split(',').map((name) => name.trim()));
   const riding = /jad[ęe]|jazd|rid(e|ing)/i.test(request) ? { riding: true } : {};
   const action = /odrzuc|declin|reject/i.test(request) ? 'decline' : 'answer';
+  const seconds = /(\d+) ?s(?:\b|e[ck])/i.exec(request)?.[1];
+  const delay = seconds === undefined ? {} : { delaySeconds: Number(seconds) };
   const everyone = /wszyst|everyone|every call|all calls/i.test(request);
   const unknown = /nieznan|unknown/i.test(request);
 
@@ -69,7 +75,7 @@ function script(step: number, request: string, answer: string | null, text: (typ
           : { caller: 'any', description: text.rule(action, text.rest) };
     const rest = { caller: 'any', action: 'show', description: text.rule('show', text.rest), ...riding };
     return tools(
-      ['propose_rule', { ...target, action, ...riding }],
+      ['propose_rule', { ...target, action, ...riding, ...delay }],
       ...(/reszt|the rest|others/i.test(request) && !everyone ? [['propose_rule', rest] as const] : []),
     );
   }

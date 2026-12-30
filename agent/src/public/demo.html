@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="color-scheme" content="light dark">
+    <title>Pillion</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/style.css">
+    <script type="module" src="/assets/demo.js"></script>
+  </head>
+  <body data-view="chat">
+    <header class="top">
+      <svg class="glyph" viewBox="0 0 56 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M0 12h56" stroke-dasharray="3 3" opacity=".4" />
+        <path d="M28 4.7a10 10 0 0 1 0 14.6a10 10 0 0 1 0-14.6z" fill="currentColor" stroke="none" />
+        <circle cx="21.2" cy="12" r="10" />
+        <circle cx="34.8" cy="12" r="10" />
+      </svg>
+      <h1>Pillion</h1>
+      <p id="calls" class="muted"></p>
+      <button id="start-over" class="quiet" type="button"></button>
+    </header>
+    <p id="about" class="about"></p>
+    <p id="demo" class="banner" hidden></p>
+    <nav class="switch">
+      <button id="show-chat" type="button"></button>
+      <button id="show-settings" type="button"></button>
+    </nav>
+    <main>
+      <section id="chat" aria-labelledby="chat-title">
+        <div class="section-head">
+          <h2 id="chat-title"></h2>
+          <button id="clear" class="quiet" type="button"></button>
+        </div>
+        <div id="scroller" tabindex="-1">
+          <div id="messages" role="log"></div>
+          <div id="live" role="status"></div>
+          <div id="proposal"></div>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <form id="composer">
+          <label for="text" class="visually-hidden"></label>
+          <textarea id="text" rows="2" maxlength="1000" required></textarea>
+          <button id="send" class="primary" type="submit"></button>
+        </form>
+      </section>
+      <aside id="settings">
+        <section aria-labelledby="rules-title">
+          <h2 id="rules-title"></h2>
+          <div id="rules"></div>
+        </section>
+        <section aria-labelledby="call-title">
+          <h2 id="call-title"></h2>
+          <form id="call">
+            <label for="caller" id="caller-label"></label>
+            <input id="caller" type="text" maxlength="100" autocomplete="off">
+            <label><input id="riding" type="checkbox" checked autocomplete="off"><span id="riding-label"></span></label>
+            <button id="ring" class="primary" type="submit"></button>
+          </form>
+          <div id="phone" class="phone" role="status" hidden></div>
+        </section>
+        <section aria-labelledby="film-title">
+          <h2 id="film-title"></h2>
+          <video id="film" controls playsinline preload="none" poster="/assets/film.webp" src="/assets/film.mp4"></video>
+          <p><a href="https://github.com/fmatusik/pillion" id="code"></a></p>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

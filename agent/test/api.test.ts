@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { Access } from '../src/access.ts';
 import { Assistant, type PublicState } from '../src/assistant.ts';
+import { DailyCalls } from '../src/daily-calls.ts';
 import { createApp } from '../src/http/app.ts';
 import type { Model } from '../src/model/model.ts';
 import { OwnerToken } from '../src/owner.ts';
@@ -32,9 +33,8 @@ async function start(t: TestContext, model: Model = new ScriptedModel(), options
   let time = START;
   const now = () => time;
   const access = new Access(store, owner, now);
-  const assistant = new Assistant(store, model, {
-    dailyModelLimit: options.dailyModelLimit ?? 45,
-    demo: false,
+  const calls = new DailyCalls(store, options.dailyModelLimit ?? 45, now);
+  const assistant = new Assistant(store, () => ({ model, scripted: false, calls }), {
     origin: ORIGIN,
     now,
     log: (event) => log.push(event),
@@ -567,4 +567,10 @@ test('a data file with an invalid rule is refused', (t) => {
     state.rules.push({ id: 'x' } as Rule);
   });
   assert.throws(() => new Store(directory), CorruptFile);
+});
+
+test('without a demo its addresses do not exist', async (t) => {
+  const { request } = await start(t);
+  assert.equal((await request('GET', '/demo')).status, 404);
+  assert.equal((await request('POST', '/demo/api/start', {})).status, 404);
 });

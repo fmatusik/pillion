@@ -8,6 +8,7 @@ test('defaults', () => {
   const config = readConfig(base);
   assert.equal(config.port, 8080);
   assert.equal(config.dailyModelLimit, 45);
+  assert.equal(config.demoModelLimit, null);
   assert.equal(config.publicUrl.origin, 'http://localhost:8080');
   assert.ok(config.model.kind === 'openrouter');
   assert.equal(config.model.baseUrl, 'http://sprite.internal/v1/gateway/openrouter/abc');
@@ -41,4 +42,10 @@ for (const [name, env] of refused) {
 
 test('the fake model needs no base URL', () => {
   assert.equal(readConfig({ FAKE_MODEL: '1' }).model.kind, 'demo');
+});
+
+test('the public demo can have no model calls', () => {
+  assert.equal(readConfig({ ...base, DEMO_MODEL_LIMIT: '0' }).demoModelLimit, 0);
+  assert.equal(readConfig({ ...base, DEMO_MODEL_LIMIT: '25' }).demoModelLimit, 25);
+  assert.throws(() => readConfig({ ...base, DAILY_MODEL_LIMIT: '0' }), ConfigError);
 });
