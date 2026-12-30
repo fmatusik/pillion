@@ -62,7 +62,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S8 reconnect after walking away | not tested | | The link dropped by itself at 13:08 on 2026-12-28 and came back without help, but only after 33 s. Too slow. On 2026-12-29 at 15:52 it dropped again and was back after 18 s. |
 | S9 restart of each phone | not tested | | |
 | S10 auto-answer and cancel | **pass** | 2026-12-29 | Auto-answer: gate 2, seen in the device log. Cancel: reported by the owner; the phone left the network before the log could be read. |
-| S11 no internet on the Samsung | not tested | | |
+| S11 no internet on the Samsung | **pass** | 2026-12-30 | Wi-Fi and mobile data off, Bluetooth on: the rule answered the call by itself. Reported by the owner. |
 | S12 gloves | not tested | | |
 
 Extra check on hardware: the app was killed and reinstalled 4 times while the iPhone was connected. It subscribed to
