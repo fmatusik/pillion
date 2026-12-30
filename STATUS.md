@@ -1,8 +1,8 @@
 # Status
 
-Last update: 2026-12-30, 19:00 CET
+Last update: 2026-12-30, 20:20 CET
 
-**Stage:** 3. Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
+**Stage:** 5 (submission). Gate 1 (a real call answered from the Samsung, sound in the headset) **passed on 2026-12-28**, a day early.
 Gate 2 (a rule written in the chat handles a real call) **passed on 2026-12-29**, a day early.
 
 ## What works, and how we know
@@ -63,7 +63,7 @@ Devices: Samsung Galaxy A34 5G (Android 14, One UI 6.1), iPhone 17 Pro (iOS 27.2
 | S9 restart of each phone | **pass** | 2026-12-30 | iPhone: connected again without help 38 s after it went off, ready 3 s later, and the next call was declined by its rule (device log). Samsung: after one unlock and without opening the app, a call appeared and was answered (reported by the owner). |
 | S10 auto-answer and cancel | **pass** | 2026-12-29 | Auto-answer: gate 2, seen in the device log. Cancel: reported by the owner; the phone left the network before the log could be read. |
 | S11 no internet on the Samsung | **pass** | 2026-12-30 | Wi-Fi and mobile data off (reported by the owner), Bluetooth on: the rule answered after 5.1 s (device log). |
-| S12 gloves | not tested | | |
+| S12 gloves | skipped by the owner | 2026-12-30 | Whether a glove works depends on the glove: it has to support touch screens. The app only makes the buttons big. |
 
 Extra check on hardware: the app was killed and reinstalled 4 times while the iPhone was connected. It subscribed to
 ANCS again every time, after 1 to 11 seconds. Earlier versions got stuck here. After the update to 0.3 it took 5 seconds.
