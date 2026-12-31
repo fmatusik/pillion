@@ -11,6 +11,10 @@ the phone does it by itself.
 Built for [Fly.io Hack-mas](https://fly.io/hackmas) 2026. The agent runs on a Fly.io **Sprite** and reaches its models
 through a Sprites **connector**.
 
+**[Try the agent](https://pillion-caorw.sprites.app/demo)** without a login: write a rule, approve it and make a test
+call. **[Watch the film](https://pillion-caorw.sprites.app/assets/film.mp4)** (48 seconds,
+[also in this repository](agent/src/public/film.mp4)).
+
 ![The app: home screen, an incoming call, the countdown of a rule, a call in progress](assets/screens.webp)
 
 ## Why
@@ -116,7 +120,7 @@ and hung up; rules answered and declined by themselves, also without internet, a
 restarting either phone. All tests were done parked, with the engine off. [STATUS.md](STATUS.md) has every result,
 including what was not tested.
 
-Automated: 155 tests of the agent, 35 scenarios of the app in the emulator with a simulated iPhone, and unit tests of the
+Automated: 170 tests of the agent, 35 scenarios of the app in the emulator with a simulated iPhone, and unit tests of the
 protocol and the rules. 34 rule cases are shared, so the agent and the phone always decide the same.
 
 ## Limits
